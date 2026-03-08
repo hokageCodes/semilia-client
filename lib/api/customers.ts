@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE = "http://localhost:5000/api/users";
+const BASE = `${process.env.NEXT_PUBLIC_API_URL}/api/users`;
 
 function authHeaders() {
   const token = localStorage.getItem("admin_token");

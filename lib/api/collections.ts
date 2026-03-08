@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE = "http://localhost:5000/api/collections";
+const BASE = `${process.env.NEXT_PUBLIC_API_URL}/api/collections`;
 
 export interface Collection {
   _id: string;

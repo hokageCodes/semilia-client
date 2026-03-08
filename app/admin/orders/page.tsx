@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Eye, Trash2, ChevronLeft, ChevronRight, Loader2, AlertTriangle } from "lucide-react";
+import { Eye, Trash2, ChevronLeft, ChevronRight, Loader2, AlertTriangle, Globe } from "lucide-react";
 import { toast } from "react-toastify";
 import { fetchOrders, deleteOrder, type Order } from "../../../lib/api/orders";
 import OrderViewDrawer from "../../../components/admin/OrderViewDrawer";
@@ -116,6 +116,7 @@ export default function AdminOrdersPage() {
               <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Items</th>
               <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Total</th>
               <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Status</th>
+              <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Delivery</th>
               <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Payment</th>
               <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Date</th>
               <th className="text-right px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Actions</th>
@@ -124,21 +125,21 @@ export default function AdminOrdersPage() {
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={7} className="py-20 text-center">
+                <td colSpan={8} className="py-20 text-center">
                   <Loader2 size={28} className="animate-spin text-primary mx-auto" />
                 </td>
               </tr>
             )}
             {isError && (
               <tr>
-                <td colSpan={7} className="py-16 text-center">
+                <td colSpan={8} className="py-16 text-center">
                   <p className="text-sm text-muted-foreground font-sans">Failed to load orders.</p>
                 </td>
               </tr>
             )}
             {!isLoading && !isError && orders.length === 0 && (
               <tr>
-                <td colSpan={7} className="py-20 text-center">
+                <td colSpan={8} className="py-20 text-center">
                   <p className="text-sm text-muted-foreground font-sans">No orders found.</p>
                 </td>
               </tr>
@@ -206,6 +207,25 @@ export default function AdminOrdersPage() {
                   >
                     {o.orderStatus}
                   </span>
+                </td>
+
+                {/* Delivery */}
+                <td className="px-5 py-4">
+                  {o.deliveryMode ? (
+                    <div className="flex flex-col gap-1">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-sans text-secondary capitalize">
+                        {o.deliveryMode === "international" && <Globe size={11} className="text-blue-500" />}
+                        {o.deliveryMode.replace(/_/g, " ")}
+                      </span>
+                      {o.shippingFeePending && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold font-sans bg-amber-50 text-amber-700 border border-amber-200 w-fit">
+                          Fee pending
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-muted-foreground text-xs">—</span>
+                  )}
                 </td>
 
                 {/* Payment status */}

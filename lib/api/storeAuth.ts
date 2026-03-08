@@ -1,6 +1,6 @@
 import axios, { AxiosError } from "axios";
 
-const BASE = "http://localhost:5000/api/auth";
+const BASE = `${process.env.NEXT_PUBLIC_API_URL}/api/auth`;
 
 export interface AuthUser {
   _id: string;

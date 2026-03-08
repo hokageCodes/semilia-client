@@ -1,13 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
 import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useStoreAuth } from "../../../lib/StoreAuthContext";
 
 const loginSchema = Yup.object({
@@ -19,8 +19,9 @@ const loginSchema = Yup.object({
     .required("Password is required"),
 });
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login } = useStoreAuth();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -33,7 +34,8 @@ export default function LoginPage() {
       try {
         await login(values.email, values.password);
         toast.success("Welcome back!");
-        router.push("/account");
+        const redirect = searchParams.get("redirect") || "/account";
+        router.push(redirect);
       } catch (err: any) {
         const message: string = err?.message ?? "Something went wrong. Please try again.";
         // Surface credential errors at field level; everything else as a toast
@@ -187,5 +189,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
   );
 }

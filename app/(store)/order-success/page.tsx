@@ -9,15 +9,28 @@ import { useCart } from "../../../lib/CartContext";
 function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const reference = searchParams.get("reference") ?? searchParams.get("trxref");
+  const isInternational = searchParams.get("type") === "international";
   const { items, updateQty } = useCart();
 
-  // Clear the cart once on mount
+  // Clear the cart once on mount (for Paystack flow — international clears before redirect)
   useEffect(() => {
     if (items.length > 0) {
       items.forEach((item) => updateQty(item.id, 0, item.selectedOptions));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const nextSteps = isInternational
+    ? [
+        "Your order has been received and is pending shipping fee confirmation.",
+        "Our team will reach out to you with a custom shipping quote.",
+        "Once you confirm the quote, we'll dispatch your items.",
+      ]
+    : [
+        "You'll receive an order confirmation shortly.",
+        "Our team will prepare and dispatch your items.",
+        "You'll be notified once your order ships.",
+      ];
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4">
@@ -30,9 +43,13 @@ function OrderSuccessContent() {
         </div>
 
         {/* Heading */}
-        <h1 className="font-serif text-3xl text-secondary mb-3">Order Confirmed</h1>
+        <h1 className="font-serif text-3xl text-secondary mb-3">
+          {isInternational ? "Order Received" : "Order Confirmed"}
+        </h1>
         <p className="font-sans text-sm text-secondary/60 leading-relaxed mb-2">
-          Thank you for your purchase! Your order has been received and is being processed.
+          {isInternational
+            ? "Your international order has been placed. We'll contact you shortly with a shipping quote."
+            : "Thank you for your purchase! Your order has been received and is being processed."}
         </p>
         {reference && (
           <p className="font-sans text-xs text-muted-foreground mb-6">
@@ -48,11 +65,7 @@ function OrderSuccessContent() {
         <div className="bg-muted/40 rounded-xl p-5 mb-8 text-left">
           <p className="font-sans text-[10px] uppercase tracking-widest text-muted-foreground mb-3">What happens next</p>
           <ul className="space-y-2.5">
-            {[
-              "You'll receive an order confirmation shortly.",
-              "Our team will prepare and dispatch your items.",
-              "You'll be notified once your order ships.",
-            ].map((step, i) => (
+            {nextSteps.map((step, i) => (
               <li key={i} className="flex items-start gap-2.5">
                 <span className="w-4 h-4 rounded-full bg-primary/20 text-primary text-[9px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                   {i + 1}

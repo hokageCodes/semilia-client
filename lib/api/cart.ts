@@ -1,7 +1,7 @@
 import axios from "axios";
 import type { CartItem } from "../CartContext";
 
-const BASE = "http://localhost:5000";
+const BASE = `${process.env.NEXT_PUBLIC_API_URL}`;
 
 function authHeaders(): Record<string, string> {
   if (typeof window === "undefined") return {};
@@ -49,6 +49,7 @@ export interface ShippingAddress {
 /** Create an order from the backend cart */
 export async function createOrder(payload: {
   shippingAddress: ShippingAddress;
+  deliveryMode: string;
   couponCode?: string;
 }): Promise<{ _id: string; totalPrice: number; [key: string]: unknown }> {
   const res = await axios.post(`${BASE}/api/orders/checkout`, payload, {
