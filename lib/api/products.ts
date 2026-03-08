@@ -44,6 +44,8 @@ export interface Product extends ProductPayload {
   rating?: number;
   numReviews?: number;
   mainImage?: string;
+  metaTitle?: string;
+  metaDescription?: string;
   createdAt?: string;
   updatedAt?: string;
 }
