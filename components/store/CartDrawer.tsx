@@ -4,9 +4,11 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { X, ShoppingBag, Trash2, Plus, Minus } from "lucide-react";
 import { useCart } from "../../lib/CartContext";
+import { useCurrency } from "../../lib/CurrencyContext";
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQty, totalItems, subtotal } = useCart();
+  const { formatPrice } = useCurrency();
 
   // Lock body scroll while open
   useEffect(() => {
@@ -113,7 +115,7 @@ export default function CartDrawer() {
                         <p className="text-[10px] font-sans text-white/35 mb-2">{optLabel}</p>
                       )}
                       <p className="font-sans text-sm font-semibold text-primary mb-3">
-                        ₦{(item.price * item.qty).toLocaleString()}
+                        {formatPrice(item.price * item.qty)}
                       </p>
 
                       {/* Qty + Remove */}
@@ -158,7 +160,7 @@ export default function CartDrawer() {
             <div className="flex items-center justify-between">
               <span className="font-sans text-xs uppercase tracking-widest text-white/40">Subtotal</span>
               <span className="font-sans text-base font-semibold text-white">
-                ₦{subtotal.toLocaleString()}
+                {formatPrice(subtotal)}
               </span>
             </div>
             <p className="font-sans text-[10px] text-white/25 -mt-2">

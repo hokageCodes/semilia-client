@@ -1,7 +1,17 @@
 import Link from "next/link";
 
+function getCollectionSeason(): string {
+  const now = new Date();
+  const month = now.getMonth() + 1; // 1–12
+  const year = now.getFullYear();
+
+  if (month === 1) return `Resort ${year}`;                        // Jan
+  if (month >= 2 && month <= 7) return `Spring · Summer ${year}`; // Feb–Jul
+  return `Autumn · Winter ${year}`;                                // Aug–Dec
+}
 
 export default function HeroSection() {
+  const season = getCollectionSeason();
   return (
     <>
       <style>{`
@@ -16,14 +26,6 @@ export default function HeroSection() {
       `}</style>
 
       <section className="relative w-full bg-secondary overflow-hidden flex flex-col" style={{ height: "95dvh" }}>
-
-        {/* Background image */}
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/images/hero-bg.jpg')" }}
-        />
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-secondary/65" />
 
         {/* Giant watermark */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
@@ -50,7 +52,7 @@ export default function HeroSection() {
           <div className="fu1 flex items-center justify-center gap-3 mb-8">
             <div className="h-px w-7 bg-primary flex-shrink-0" />
             <p className="text-[10px] font-sans font-semibold uppercase tracking-[0.38em] text-primary">
-              Spring · Summer 2025
+              {season}
             </p>
             <div className="h-px w-7 bg-primary flex-shrink-0" />
           </div>

@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Heart, ArrowRight } from "lucide-react";
 import { fetchProducts, type Product } from "../../../lib/api/products";
+import { useCurrency } from "../../../lib/CurrencyContext";
 
 export default function FeaturedProductsSection() {
   const { data, isLoading, isError } = useQuery({
@@ -80,6 +81,7 @@ export default function FeaturedProductsSection() {
 }
 
 function ProductCard({ product }: { product: Product }) {
+  const { formatPrice } = useCurrency();
   const images = product.images?.map((i) => i.url).filter(Boolean) ?? [];
   if (product.mainImage && images.length === 0) images.push(product.mainImage);
   const hasMultiple = images.length > 1;
@@ -180,11 +182,11 @@ function ProductCard({ product }: { product: Product }) {
         </p>
         <div className="flex items-center gap-2">
           <span className="font-sans text-sm font-semibold text-secondary">
-            ₦{product.price.toLocaleString()}
+            {formatPrice(product.price)}
           </span>
           {isOnSale && discount > 0 && (
             <span className="font-sans text-xs text-muted-foreground line-through">
-              ₦{product.originalPrice!.toLocaleString()}
+              {formatPrice(product.originalPrice!)}
             </span>
           )}
         </div>

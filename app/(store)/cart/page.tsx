@@ -9,6 +9,7 @@ import {
 import { toast } from "react-toastify";
 import { useCart } from "../../../lib/CartContext";
 import { useStoreAuth } from "../../../lib/StoreAuthContext";
+import { useCurrency } from "../../../lib/CurrencyContext";
 import {
   syncCartToBackend, createOrder, initializePayment,
   type ShippingAddress,
@@ -40,9 +41,11 @@ export default function CartPage() {
   const { items, removeItem, updateQty, subtotal, totalItems } = useCart();
   const { isLoggedIn, user } = useStoreAuth();
 
+  const { formatPrice, currency } = useCurrency();
   const [address, setAddress] = useState<ShippingAddress>(EMPTY_ADDRESS);
   const [deliveryMode, setDeliveryMode] = useState<string>("");
   const [coupon, setCoupon] = useState("");
+  const [orderNote, setOrderNote] = useState("");
   const [loading, setLoading] = useState(false);
 
   const selectedDelivery = DELIVERY_OPTIONS.find((o) => o.mode === deliveryMode) ?? null;
@@ -84,6 +87,7 @@ export default function CartPage() {
         shippingAddress: address,
         deliveryMode,
         ...(coupon.trim() && { couponCode: coupon.trim().toUpperCase() }),
+        ...(orderNote.trim() && { note: orderNote.trim() }),
       });
 
       // 3a. International: skip Paystack — order placed, we'll contact them
@@ -95,6 +99,9 @@ export default function CartPage() {
       }
 
       // 3b. Standard: initialize Paystack payment
+      // Store orderId so the success page can fetch the full order after redirect
+      localStorage.setItem("pending_order_id", order._id);
+
       const paymentRes = await initializePayment(
         user!.email,
         order.totalPrice,
@@ -227,7 +234,7 @@ export default function CartPage() {
 
                     {/* Line price */}
                     <p className="font-sans text-sm font-semibold text-secondary">
-                      ₦{(item.price * item.qty).toLocaleString()}
+                      {formatPrice(item.price * item.qty)}
                     </p>
                   </div>
                 </div>
@@ -253,14 +260,14 @@ export default function CartPage() {
                     {item.qty > 1 && <span className="text-muted-foreground"> ×{item.qty}</span>}
                   </p>
                   <p className="font-sans text-xs font-medium text-secondary flex-shrink-0">
-                    ₦{(item.price * item.qty).toLocaleString()}
+                    {formatPrice(item.price * item.qty)}
                   </p>
                 </div>
               ))}
             </div>
             <div className="flex justify-between items-center mb-1.5">
               <span className="font-sans text-xs text-muted-foreground">Subtotal</span>
-              <span className="font-sans text-sm text-secondary">₦{subtotal.toLocaleString()}</span>
+              <span className="font-sans text-sm text-secondary">{formatPrice(subtotal)}</span>
             </div>
             <div className="flex justify-between items-center mb-3">
               <span className="font-sans text-xs text-muted-foreground">Delivery</span>
@@ -269,15 +276,15 @@ export default function CartPage() {
                   ? <span className="text-muted-foreground italic text-xs">Select option</span>
                   : selectedDelivery?.international
                   ? <span className="text-muted-foreground text-xs">Custom — to be confirmed</span>
-                  : `₦${shippingFee.toLocaleString()}`}
+                  : formatPrice(shippingFee)}
               </span>
             </div>
             <div className="flex justify-between items-center pt-3 border-t border-border">
               <span className="font-sans text-xs uppercase tracking-widest text-muted-foreground font-semibold">Total</span>
               <span className="font-sans text-base font-bold text-secondary">
                 {selectedDelivery?.international
-                  ? `₦${subtotal.toLocaleString()} + shipping`
-                  : `₦${orderTotal.toLocaleString()}`}
+                  ? `${formatPrice(subtotal)} + shipping`
+                  : formatPrice(orderTotal)}
               </span>
             </div>
 
@@ -302,6 +309,13 @@ export default function CartPage() {
                 Discount applied automatically at checkout.
               </p>
             </div>
+
+            {/* Non-NGN currency notice */}
+            {currency !== "NGN" && (
+              <p className="font-sans text-[10px] text-amber-600/70 mt-3">
+                Prices shown in {currency} for reference. Payment is processed in NGN via Paystack.
+              </p>
+            )}
           </div>
 
           {/* Delivery options */}
@@ -334,7 +348,7 @@ export default function CartPage() {
                           {opt.international ? (
                             <span className="text-muted-foreground text-xs">Custom</span>
                           ) : (
-                            `₦${opt.fee.toLocaleString()}`
+                            formatPrice(opt.fee)
                           )}
                         </p>
                       </div>
@@ -408,6 +422,39 @@ export default function CartPage() {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Note to seller */}
+          <div className="bg-white border border-border rounded-xl p-6">
+            <h2 className="font-heading text-base font-bold text-secondary mb-4">Note to Seller</h2>
+            <textarea
+              value={orderNote}
+              onChange={(e) => setOrderNote(e.target.value)}
+              placeholder="Any special instructions, customisation requests, or notes for your order..."
+              rows={3}
+              className="w-full px-3 py-2.5 rounded-md border border-border text-sm font-sans text-secondary placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition resize-none"
+            />
+            <p className="font-sans text-[10px] text-muted-foreground mt-1.5">Optional — we&apos;ll do our best to accommodate your request.</p>
+          </div>
+
+          {/* Exchange & refund notice */}
+          <div className="border border-border rounded-xl px-5 py-4 bg-white">
+            <p className="font-sans text-[10px] uppercase tracking-widest text-secondary/40 mb-2">Exchange & Refund Policy</p>
+            <ul className="space-y-1.5">
+              {[
+                "Items can be exchanged within 7 days of delivery — unworn, unwashed, tags attached.",
+                "Exchanges for another size, colour, or equal-value product only (subject to availability).",
+                "If no suitable exchange is available, a full refund will be issued within 5–10 business days.",
+              ].map((line) => (
+                <li key={line} className="flex gap-2 font-sans text-[11px] text-secondary/55 leading-snug">
+                  <span className="text-primary flex-shrink-0">*</span>
+                  {line}
+                </li>
+              ))}
+            </ul>
+            <Link href="/returns" className="inline-block mt-3 font-sans text-[10px] uppercase tracking-widest text-primary border-b border-primary/30 hover:border-primary transition-colors pb-px">
+              Full policy →
+            </Link>
           </div>
 
           {/* CTA */}

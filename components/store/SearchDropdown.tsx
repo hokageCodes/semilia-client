@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search, Loader2, TrendingUp } from "lucide-react";
 import Image from "next/image";
 import { fetchProducts, type Product } from "../../lib/api/products";
+import { useCurrency } from "../../lib/CurrencyContext";
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -34,6 +35,7 @@ export default function SearchDropdown({
   dropUp = false,
 }: SearchDropdownProps) {
   const router = useRouter();
+  const { formatPrice } = useCurrency();
   const containerRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
@@ -190,7 +192,7 @@ export default function SearchDropdown({
                       </p>
                       <p className="text-white/40 text-xs font-sans">
                         {product.category?.main}
-                        {product.price != null && ` · £${product.price}`}
+                        {product.price != null && ` · ${formatPrice(product.price)}`}
                       </p>
                     </div>
                   </button>

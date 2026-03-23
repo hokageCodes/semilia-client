@@ -3,18 +3,56 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Search, ShoppingBag, User, Menu, X, LayoutDashboard, Package, LogOut } from "lucide-react";
+import { Search, ShoppingBag, User, Menu, X, LayoutDashboard, Package, LogOut, ChevronDown } from "lucide-react";
 import SearchDropdown from "./SearchDropdown";
 import { useCart } from "../../lib/CartContext";
 import { useStoreAuth } from "../../lib/StoreAuthContext";
+import { useCurrency, CURRENCIES } from "../../lib/CurrencyContext";
 
-const NAV_LINKS = [
-  { label: "New In", href: "/new-in" },
-  { label: "Women", href: "/products?category=Women" },
-  { label: "Men", href: "/products?category=Men" },
-  { label: "Kids", href: "/products?category=Kids" },
-  { label: "About Us", href: "/about" },
-  { label: "Contact Us", href: "/contact" },
+type NavItem =
+  | { label: string; href: string; children?: never }
+  | { label: string; href?: never; children: { label: string; href: string }[] };
+
+const NAV_LINKS: NavItem[] = [
+  { label: "NEW ARRIVALS", href: "/new-in" },
+  {
+    label: "DRESSES",
+    children: [
+      { label: "ADIRE DRESSES", href: "/products?category=dresses&sub=adire-dresses" },
+      { label: "MIDI DRESSES", href: "/products?category=dresses&sub=midi-dresses" },
+      { label: "MAXI DRESSES", href: "/products?category=dresses&sub=maxi-dresses" },
+      { label: "MINI DRESSES", href: "/products?category=dresses&sub=mini-dresses" },
+      { label: "OFFICE FASHION", href: "/products?category=dresses&sub=office-fashion" },
+    ],
+  },
+  {
+    label: "TOPS",
+    children: [
+      { label: "ADIRE TOPS", href: "/products?category=tops&sub=adire-tops" },
+      { label: "CASUAL TOPS", href: "/products?category=tops&sub=casual-tops" },
+      { label: "BLOUSES", href: "/products?category=tops&sub=blouses" },
+      { label: "CROP TOPS", href: "/products?category=tops&sub=crop-tops" },
+    ],
+  },
+  {
+    label: "CO-ORDS",
+    children: [
+      { label: "ADIRE CO-ORDS", href: "/products?category=co-ords&sub=adire-co-ords" },
+      { label: "CASUAL CO-ORDS", href: "/products?category=co-ords&sub=casual-co-ords" },
+      { label: "FORMAL CO-ORDS", href: "/products?category=co-ords&sub=formal-co-ords" },
+    ],
+  },
+  {
+    label: "MEN OUTFITS",
+    children: [
+      { label: "ADIRE OUTFITS", href: "/products?category=men&sub=adire-outfits" },
+      { label: "ADIRE PANTS", href: "/products?category=men&sub=adire-pants" },
+      { label: "CASUAL WEAR", href: "/products?category=men&sub=casual-wear" },
+      { label: "FORMAL WEAR", href: "/products?category=men&sub=formal-wear" },
+    ],
+  },
+  { label: "ABOUT US", href: "/about" },
+  { label: "CONTACT US", href: "/contact" },
 ];
 
 const USER_MENU = [
@@ -25,21 +63,29 @@ const USER_MENU = [
 export default function Navbar() {
   const { openCart, totalItems } = useCart();
   const { user, isLoggedIn, logout } = useStoreAuth();
+  const { currency, setCurrency } = useCurrency();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [currencyOpen, setCurrencyOpen] = useState(false);
+  const [openCategory, setOpenCategory] = useState<string | null>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const currencyRef = useRef<HTMLDivElement>(null);
 
-  // Close user menu on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
         setUserMenuOpen(false);
       }
+      if (currencyRef.current && !currencyRef.current.contains(e.target as Node)) {
+        setCurrencyOpen(false);
+      }
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  const activeCurrency = CURRENCIES.find((c) => c.code === currency)!;
 
   return (
     <>
@@ -80,6 +126,44 @@ export default function Navbar() {
                   </span>
                 )}
               </button>
+
+              {/* Currency selector */}
+              <div ref={currencyRef} className="relative">
+                <button
+                  onClick={() => setCurrencyOpen((v) => !v)}
+                  className={`flex items-center gap-1 font-sans text-[10px] uppercase tracking-widest transition-colors ${currencyOpen ? "text-primary" : "text-white/60 hover:text-primary"}`}
+                  aria-label="Select currency"
+                >
+                  <span>{activeCurrency.symbol}</span>
+                  <span className="hidden sm:inline">{activeCurrency.code}</span>
+                  <ChevronDown size={11} className={`transition-transform duration-150 ${currencyOpen ? "rotate-180" : ""}`} />
+                </button>
+
+                {currencyOpen && (
+                  <div className="absolute top-full right-0 mt-3 w-36 bg-secondary border border-white/10 rounded-md shadow-2xl z-[200] overflow-hidden">
+                    <div className="px-3 py-2 border-b border-white/8">
+                      <p className="font-sans text-[9px] uppercase tracking-widest text-white/25">Currency</p>
+                    </div>
+                    {CURRENCIES.map((cur) => (
+                      <button
+                        key={cur.code}
+                        onClick={() => { setCurrency(cur.code); setCurrencyOpen(false); }}
+                        className={`flex items-center justify-between w-full px-3 py-2.5 font-sans text-xs transition-colors ${
+                          currency === cur.code
+                            ? "text-primary bg-white/5"
+                            : "text-white/60 hover:text-white hover:bg-white/5"
+                        }`}
+                      >
+                        <span>{cur.symbol} {cur.code}</span>
+                        {currency === cur.code && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {/* User menu */}
               <div ref={userMenuRef} className="relative">
                 <button
@@ -94,13 +178,10 @@ export default function Navbar() {
                   <div className="absolute top-full right-0 mt-3 w-56 bg-secondary border border-white/10 rounded-md shadow-2xl z-[200] overflow-hidden">
                     {isLoggedIn ? (
                       <>
-                        {/* Logged-in header */}
                         <div className="px-4 py-3 border-b border-white/8">
                           <p className="font-sans text-[10px] uppercase tracking-widest text-white/30 mb-0.5">Signed in as</p>
                           <p className="font-sans text-xs text-white/70 truncate">{user?.email}</p>
                         </div>
-
-                        {/* Links */}
                         <ul>
                           {USER_MENU.map(({ label, href, icon: Icon }) => (
                             <li key={href}>
@@ -115,8 +196,6 @@ export default function Navbar() {
                             </li>
                           ))}
                         </ul>
-
-                        {/* Logout */}
                         <div className="border-t border-white/8">
                           <button
                             onClick={() => { logout(); setUserMenuOpen(false); }}
@@ -129,7 +208,6 @@ export default function Navbar() {
                       </>
                     ) : (
                       <>
-                        {/* Guest header */}
                         <div className="px-4 py-3 border-b border-white/8">
                           <p className="font-sans text-[10px] uppercase tracking-widest text-white/30">My Account</p>
                         </div>
@@ -184,14 +262,14 @@ export default function Navbar() {
           className="fixed inset-0 z-[100] flex flex-col bg-secondary overflow-hidden"
           style={{ height: "100dvh" }}
         >
-          {/* Top bar */}
-          <div className="flex-shrink-0 flex items-center justify-between px-6 sm:px-8 lg:px-16 py-2 border-b border-white/10">
+          {/* Top bar — reduced padding */}
+          <div className="flex-shrink-0 flex items-center justify-between px-4 sm:px-5 lg:px-8 py-1 border-b border-white/10">
             <Link href="/" onClick={() => setMenuOpen(false)}>
               <Image
                 src="/semilia-logo-nobg.png"
                 alt="Semilia"
-                width={140}
-                height={50}
+                width={120}
+                height={44}
                 className="object-contain brightness-0 invert opacity-90"
               />
             </Link>
@@ -207,9 +285,7 @@ export default function Navbar() {
           {/* Auth strip */}
           <div className="flex-shrink-0 px-6 sm:px-8 lg:px-16 py-4 border-b border-white/10">
             {isLoggedIn ? (
-              /* Mobile: stacked. Desktop: side-by-side */
               <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                {/* User identity */}
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-full bg-primary/20 border border-primary/20 flex items-center justify-center flex-shrink-0">
                     <span className="font-sans text-sm font-semibold text-primary uppercase leading-none">
@@ -227,8 +303,6 @@ export default function Navbar() {
                     </p>
                   </div>
                 </div>
-
-                {/* Action links */}
                 <div className="flex items-center gap-0.5 flex-shrink-0">
                   <Link
                     href="/account"
@@ -277,21 +351,59 @@ export default function Navbar() {
 
           {/* Nav links — scrollable if needed */}
           <nav className="flex-1 overflow-y-auto flex flex-col justify-center px-6 sm:px-8 lg:px-16 py-0 min-h-0">
-            {NAV_LINKS.map((link, i) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="group flex items-baseline gap-3 sm:gap-4 py-2 border-b border-white/8 last:border-0"
-              >
-                <span className="text-white/20 font-sans text-[10px] tabular-nums w-5 flex-shrink-0">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="font-serif text-3xl sm:text-4xl lg:text-5xl text-white group-hover:text-primary transition-colors leading-tight">
-                  {link.label}
-                </span>
-              </Link>
-            ))}
+            {NAV_LINKS.map((link, i) => {
+              if (link.children) {
+                const isOpen = openCategory === link.label;
+                return (
+                  <div key={link.label} className="border-b border-white/8 last:border-0">
+                    <button
+                      onClick={() => setOpenCategory(isOpen ? null : link.label)}
+                      className="group flex items-baseline gap-3 sm:gap-4 py-2 w-full text-left"
+                    >
+                      <span className="text-white/20 font-sans text-[10px] tabular-nums w-5 flex-shrink-0">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="font-serif text-3xl sm:text-4xl lg:text-5xl text-white group-hover:text-primary transition-colors leading-tight flex-1">
+                        {link.label}
+                      </span>
+                      <ChevronDown
+                        size={20}
+                        className={`text-white/40 flex-shrink-0 self-center transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="pl-8 pb-3 flex flex-col gap-1">
+                        {link.children.map((child) => (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            onClick={() => { setMenuOpen(false); setOpenCategory(null); }}
+                            className="font-sans text-sm tracking-widest text-white/50 hover:text-primary transition-colors py-1.5"
+                          >
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="group flex items-baseline gap-3 sm:gap-4 py-2 border-b border-white/8 last:border-0"
+                >
+                  <span className="text-white/20 font-sans text-[10px] tabular-nums w-5 flex-shrink-0">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="font-serif text-3xl sm:text-4xl lg:text-5xl text-white group-hover:text-primary transition-colors leading-tight">
+                    {link.label}
+                  </span>
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Bottom: search bar */}

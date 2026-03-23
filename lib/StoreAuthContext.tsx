@@ -24,6 +24,7 @@ interface StoreAuthContextValue {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  updateUser: (changes: Partial<StoreUser>) => void;
 }
 
 const StoreAuthContext = createContext<StoreAuthContextValue | null>(null);
@@ -72,9 +73,18 @@ export function StoreAuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  const updateUser = useCallback((changes: Partial<StoreUser>) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, ...changes };
+      localStorage.setItem(USER_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
   return (
     <StoreAuthContext.Provider
-      value={{ user, token, isLoggedIn: !!user, isLoading, login, logout }}
+      value={{ user, token, isLoggedIn: !!user, isLoading, login, logout, updateUser }}
     >
       {children}
     </StoreAuthContext.Provider>

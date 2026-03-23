@@ -28,6 +28,16 @@ export async function subscribeNewsletter(email: string): Promise<{ message: str
   return res.data;
 }
 
+export async function unsubscribeNewsletter(email: string): Promise<{ message: string }> {
+  const res = await axios.post(`${BASE}/unsubscribe`, { email });
+  return res.data;
+}
+
+export async function checkNewsletterStatus(email: string): Promise<{ subscribed: boolean; status: string | null }> {
+  const res = await axios.get(`${BASE}/check`, { params: { email } });
+  return res.data;
+}
+
 export async function fetchSubscribers(params?: {
   page?: number;
   limit?: number;

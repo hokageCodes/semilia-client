@@ -96,3 +96,8 @@ export async function fetchMyOrders(): Promise<Order[]> {
   const res = await axios.get(BASE, { headers: storeAuthHeaders() });
   return res.data;
 }
+
+export async function fetchMyOrderById(orderId: string): Promise<Order> {
+  const res = await axios.get(`${BASE}/${orderId}`, { headers: storeAuthHeaders() });
+  return res.data;
+}

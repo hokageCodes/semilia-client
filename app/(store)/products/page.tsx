@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Heart, SlidersHorizontal, X, ChevronDown } from "lucide-react";
 import { fetchProducts, type Product } from "../../../lib/api/products";
 import Breadcrumb from "../../../components/store/Breadcrumb";
+import { useCurrency } from "../../../lib/CurrencyContext";
 
 const CATEGORIES = ["Women", "Men", "Accessories", "Kids"] as const;
 const SORT_OPTIONS = [
@@ -215,6 +216,7 @@ function ProductsContent() {
 }
 
 function ProductCard({ product }: { product: Product }) {
+  const { formatPrice } = useCurrency();
   const images = product.images?.map((i) => i.url).filter(Boolean) ?? [];
   if (product.mainImage && images.length === 0) images.push(product.mainImage);
   const hasMultiple = images.length > 1;
@@ -325,11 +327,11 @@ function ProductCard({ product }: { product: Product }) {
         </p>
         <div className="flex items-center gap-2">
           <span className="font-sans text-sm font-semibold text-secondary">
-            ₦{product.price.toLocaleString()}
+            {formatPrice(product.price)}
           </span>
           {isOnSale && (
             <span className="font-sans text-xs text-muted-foreground line-through">
-              ₦{product.originalPrice!.toLocaleString()}
+              {formatPrice(product.originalPrice!)}
             </span>
           )}
         </div>

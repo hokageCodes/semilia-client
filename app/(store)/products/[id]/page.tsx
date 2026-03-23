@@ -8,6 +8,7 @@ import { Heart, ChevronLeft, ChevronRight, ShoppingBag, Plus, Minus } from "luci
 import { toast } from "react-toastify";
 import { fetchProductById } from "../../../../lib/api/products";
 import { useCart } from "../../../../lib/CartContext";
+import { useCurrency } from "../../../../lib/CurrencyContext";
 
 export default function ProductDetailPage() {
   const { id } = useParams() as { id: string };
@@ -20,6 +21,7 @@ export default function ProductDetailPage() {
   });
 
   const cart = useCart();
+  const { formatPrice } = useCurrency();
   const [activeImg, setActiveImg] = useState(0);
   const [liked, setLiked] = useState(false);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
@@ -215,16 +217,16 @@ export default function ProductDetailPage() {
           {/* Price */}
           <div className="flex items-baseline gap-3 mb-5">
             <span className="font-sans text-2xl font-semibold text-secondary">
-              ₦{(currentPrice * qty).toLocaleString()}
+              {formatPrice(currentPrice * qty)}
             </span>
             {qty > 1 && (
               <span className="font-sans text-sm text-muted-foreground">
-                ₦{currentPrice.toLocaleString()} each
+                {formatPrice(currentPrice)} each
               </span>
             )}
             {isOnSale && qty === 1 && (
               <span className="font-sans text-base text-secondary/40 line-through">
-                ₦{originalPrice.toLocaleString()}
+                {formatPrice(originalPrice)}
               </span>
             )}
             {isOnSale && discount > 0 && (
