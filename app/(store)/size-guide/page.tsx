@@ -1,4 +1,7 @@
-export const metadata = { title: "Size Guide — Semilia" };
+export const metadata = {
+  title: "Size Guide",
+  description: "Find your perfect fit with the Semilia size guide. Women's and men's sizing charts for dresses, tops, co-ords, and more.",
+};
 
 const WOMENS = [
   { size: "XS", bust: "80–84", waist: "62–66", hips: "88–92" },

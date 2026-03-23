@@ -1,6 +1,9 @@
 import Link from "next/link";
 
-export const metadata = { title: "About Semilia" };
+export const metadata = {
+  title: "About",
+  description: "The story behind Semilia by Tailorgirl Fashion — a contemporary African fashion brand rooted in culture, craftsmanship, and intentional design.",
+};
 
 export default function AboutPage() {
   return (

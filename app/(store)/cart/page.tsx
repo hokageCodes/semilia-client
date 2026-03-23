@@ -4,14 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag, Loader2, Package,
+  Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag, Loader2, Package, X, User, UserPlus, Mail,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import { useCart } from "../../../lib/CartContext";
 import { useStoreAuth } from "../../../lib/StoreAuthContext";
 import { useCurrency } from "../../../lib/CurrencyContext";
 import {
-  syncCartToBackend, createOrder, initializePayment,
+  syncCartToBackend, createOrder, guestCreateOrder, initializePayment,
   type ShippingAddress,
 } from "../../../lib/api/cart";
 
@@ -47,6 +47,9 @@ export default function CartPage() {
   const [coupon, setCoupon] = useState("");
   const [orderNote, setOrderNote] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showGate, setShowGate] = useState(false);
+  const [guestEmail, setGuestEmail] = useState("");
+  const [gateStep, setGateStep] = useState<"choose" | "guest">("choose");
 
   const selectedDelivery = DELIVERY_OPTIONS.find((o) => o.mode === deliveryMode) ?? null;
   const shippingFee = selectedDelivery?.international === false ? (selectedDelivery.fee ?? 0) : 0;
@@ -66,12 +69,53 @@ export default function CartPage() {
     return true;
   }
 
+  async function proceedAsGuest() {
+    if (!guestEmail.trim() || !guestEmail.includes("@")) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
+    if (!validateAddress()) return;
+    setShowGate(false);
+    setLoading(true);
+    try {
+      const order = await guestCreateOrder({
+        guestEmail: guestEmail.trim().toLowerCase(),
+        cartItems: items.map((i) => ({
+          productId: i.id,
+          quantity: i.qty,
+          ...(i.selectedOptions ? { variant: i.selectedOptions } : {}),
+        })),
+        shippingAddress: address,
+        deliveryMode,
+        ...(coupon.trim() && { couponCode: coupon.trim().toUpperCase() }),
+        ...(orderNote.trim() && { note: orderNote.trim() }),
+      });
+
+      if (selectedDelivery?.international) {
+        items.forEach((item) => updateQty(item.id, 0, item.selectedOptions));
+        router.push(`/order-success?type=international&orderId=${order._id}`);
+        return;
+      }
+
+      localStorage.setItem("pending_order_id", order._id as string);
+      const paymentRes = await initializePayment(guestEmail.trim(), order.totalPrice, order._id as string);
+      window.location.href = paymentRes.data.authorization_url;
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ??
+        "Something went wrong. Please try again.";
+      toast.error(msg);
+      setLoading(false);
+    }
+  }
+
   async function handleCheckout() {
     if (items.length === 0) return;
 
     if (!isLoggedIn) {
-      toast.error("Please sign in to proceed to checkout");
-      router.push("/user-login?redirect=/cart");
+      if (!validateAddress()) return;
+      setGateStep("choose");
+      setShowGate(true);
       return;
     }
 
@@ -92,23 +136,14 @@ export default function CartPage() {
 
       // 3a. International: skip Paystack — order placed, we'll contact them
       if (selectedDelivery?.international) {
-        // Clear local cart
         items.forEach((item) => updateQty(item.id, 0, item.selectedOptions));
         router.push(`/order-success?type=international&orderId=${order._id}`);
         return;
       }
 
       // 3b. Standard: initialize Paystack payment
-      // Store orderId so the success page can fetch the full order after redirect
-      localStorage.setItem("pending_order_id", order._id);
-
-      const paymentRes = await initializePayment(
-        user!.email,
-        order.totalPrice,
-        order._id
-      );
-
-      // 4. Redirect to Paystack checkout
+      localStorage.setItem("pending_order_id", order._id as string);
+      const paymentRes = await initializePayment(user!.email, order.totalPrice, order._id as string);
       window.location.href = paymentRes.data.authorization_url;
     } catch (err: unknown) {
       const msg =
@@ -470,21 +505,110 @@ export default function CartPage() {
             )}
           </button>
 
-          {!isLoggedIn && (
-            <p className="font-sans text-xs text-center text-muted-foreground">
-              You&apos;ll need to{" "}
-              <Link href="/user-login?redirect=/cart" className="text-primary underline underline-offset-2">
-                sign in
-              </Link>{" "}
-              before checkout.
-            </p>
-          )}
-
           <p className="font-sans text-[10px] text-center text-muted-foreground">
             Payments are processed securely via Paystack.
           </p>
         </div>
       </div>
+
+      {/* Checkout gate modal */}
+      {showGate && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-white w-full max-w-sm rounded-xl shadow-2xl overflow-hidden">
+
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+              <p className="font-sans text-[10px] uppercase tracking-widest text-secondary/50">
+                {gateStep === "guest" ? "Guest Checkout" : "How would you like to continue?"}
+              </p>
+              <button
+                onClick={() => { setShowGate(false); setGateStep("choose"); }}
+                className="text-secondary/30 hover:text-secondary transition-colors"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div className="px-6 py-6 space-y-3">
+              {gateStep === "choose" ? (
+                <>
+                  <button
+                    onClick={() => setGateStep("guest")}
+                    className="w-full flex items-center gap-4 p-4 rounded-lg border border-border hover:border-secondary/40 hover:bg-muted/30 transition-colors text-left group"
+                  >
+                    <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <Mail size={15} className="text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-sans text-sm font-semibold text-secondary">Continue as Guest</p>
+                      <p className="font-sans text-[11px] text-muted-foreground mt-0.5">No account needed — just your email</p>
+                    </div>
+                    <ArrowRight size={14} className="text-secondary/20 group-hover:text-secondary/50 ml-auto flex-shrink-0 transition-colors" />
+                  </button>
+
+                  <button
+                    onClick={() => router.push("/user-login?redirect=/cart")}
+                    className="w-full flex items-center gap-4 p-4 rounded-lg border border-border hover:border-secondary/40 hover:bg-muted/30 transition-colors text-left group"
+                  >
+                    <div className="w-9 h-9 rounded-full bg-secondary/8 flex items-center justify-center flex-shrink-0">
+                      <User size={15} className="text-secondary/60" />
+                    </div>
+                    <div>
+                      <p className="font-sans text-sm font-semibold text-secondary">Sign In</p>
+                      <p className="font-sans text-[11px] text-muted-foreground mt-0.5">Access your orders and saved details</p>
+                    </div>
+                    <ArrowRight size={14} className="text-secondary/20 group-hover:text-secondary/50 ml-auto flex-shrink-0 transition-colors" />
+                  </button>
+
+                  <button
+                    onClick={() => router.push("/register?redirect=/cart")}
+                    className="w-full flex items-center gap-4 p-4 rounded-lg border border-border hover:border-secondary/40 hover:bg-muted/30 transition-colors text-left group"
+                  >
+                    <div className="w-9 h-9 rounded-full bg-secondary/8 flex items-center justify-center flex-shrink-0">
+                      <UserPlus size={15} className="text-secondary/60" />
+                    </div>
+                    <div>
+                      <p className="font-sans text-sm font-semibold text-secondary">Create Account</p>
+                      <p className="font-sans text-[11px] text-muted-foreground mt-0.5">Track orders and checkout faster next time</p>
+                    </div>
+                    <ArrowRight size={14} className="text-secondary/20 group-hover:text-secondary/50 ml-auto flex-shrink-0 transition-colors" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="font-sans text-sm text-secondary/70">
+                    Enter your email to receive your order confirmation.
+                  </p>
+                  <input
+                    type="email"
+                    value={guestEmail}
+                    onChange={(e) => setGuestEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    autoFocus
+                    className="w-full h-10 px-3 rounded-md border border-border text-sm font-sans text-secondary placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition"
+                  />
+                  <button
+                    onClick={proceedAsGuest}
+                    disabled={loading}
+                    className="flex items-center justify-center gap-2 w-full py-3 bg-secondary text-white font-sans text-[10px] uppercase tracking-widest hover:bg-secondary/90 transition-colors disabled:opacity-60 rounded-sm"
+                  >
+                    {loading ? <Loader2 size={14} className="animate-spin" /> : <ArrowRight size={14} />}
+                    Continue to Payment
+                  </button>
+                  <button
+                    onClick={() => setGateStep("choose")}
+                    className="w-full text-center font-sans text-[10px] text-muted-foreground hover:text-secondary transition-colors py-1"
+                  >
+                    ← Back
+                  </button>
+                </>
+              )}
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

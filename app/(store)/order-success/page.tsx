@@ -135,6 +135,8 @@ function ReceiptModal({ order, reference, onClose }: {
   const receiptRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = () => {
+    // Safe: React escapes all user-controlled strings (address, note, name)
+    // when rendering to the DOM, so innerHTML contains no raw unescaped markup.
     const content = receiptRef.current?.innerHTML;
     if (!content) return;
     const html = `<!DOCTYPE html>

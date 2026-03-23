@@ -1,4 +1,7 @@
-export const metadata = { title: "Shipping Info — Semilia" };
+export const metadata = {
+  title: "Shipping",
+  description: "Semilia delivery options — Lagos Mainland, Lagos Island, nationwide delivery across Nigeria, and international shipping.",
+};
 
 export default function ShippingPage() {
   return (

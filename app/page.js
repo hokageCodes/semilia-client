@@ -3,6 +3,18 @@ import Footer from "../components/store/Footer";
 import CartDrawer from "../components/store/CartDrawer";
 import { CartProvider } from "../lib/CartContext";
 import { StoreAuthProvider } from "../lib/StoreAuthContext";
+export const metadata = {
+  title: "Semilia — Contemporary African Fashion",
+  description:
+    "Semilia by Tailorgirl Fashion. Shop contemporary African womenswear and menswear — Adire dresses, co-ords, tops and more.",
+  openGraph: {
+    title: "Semilia — Contemporary African Fashion",
+    description: "Shop contemporary African womenswear and menswear by Tailorgirl Fashion.",
+    url: "/",
+    type: "website",
+  },
+};
+
 import HeroSection from "../components/store/sections/HeroSection";
 import FeaturedCollectionsSection from "../components/store/sections/FeaturedCollectionsSection";
 import FeaturedProductsSection from "../components/store/sections/FeaturedProductsSection";

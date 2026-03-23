@@ -1,4 +1,7 @@
-export const metadata = { title: "Contact Us — Semilia" };
+export const metadata = {
+  title: "Contact",
+  description: "Get in touch with Semilia. Reach us on Instagram @semilia.tgf, WhatsApp, or email tailorgirlfashion@gmail.com.",
+};
 
 export default function ContactPage() {
   return (

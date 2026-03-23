@@ -50,7 +50,6 @@ export default function AdminLoginForm() {
     <form
       className="space-y-6 max-w-sm mx-auto bg-white p-8 rounded-xl shadow-lg border"
       onSubmit={handleSubmit((values) => {
-        console.log("FORM SUBMIT", values);
         mutation.mutate(values);
       })}
       autoComplete="off"

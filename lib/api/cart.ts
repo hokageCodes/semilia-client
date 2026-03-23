@@ -51,10 +51,24 @@ export async function createOrder(payload: {
   shippingAddress: ShippingAddress;
   deliveryMode: string;
   couponCode?: string;
+  note?: string;
 }): Promise<{ _id: string; totalPrice: number; [key: string]: unknown }> {
   const res = await axios.post(`${BASE}/api/orders/checkout`, payload, {
     headers: authHeaders(),
   });
+  return res.data;
+}
+
+/** Create a guest order (no account needed) */
+export async function guestCreateOrder(payload: {
+  guestEmail: string;
+  cartItems: { productId: string; quantity: number; variant?: Record<string, string> }[];
+  shippingAddress: ShippingAddress;
+  deliveryMode: string;
+  couponCode?: string;
+  note?: string;
+}): Promise<{ _id: string; totalPrice: number; [key: string]: unknown }> {
+  const res = await axios.post(`${BASE}/api/orders/guest-checkout`, payload);
   return res.data;
 }
 

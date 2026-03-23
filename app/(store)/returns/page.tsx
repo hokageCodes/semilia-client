@@ -1,4 +1,7 @@
-export const metadata = { title: "Returns & Exchanges — Semilia" };
+export const metadata = {
+  title: "Returns & Exchanges",
+  description: "Semilia exchange and refund policy. Items can be exchanged within 7 days of delivery — unworn, with tags attached.",
+};
 
 const SECTIONS = [
   {

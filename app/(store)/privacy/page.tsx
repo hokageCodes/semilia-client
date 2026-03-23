@@ -1,4 +1,8 @@
-export const metadata = { title: "Privacy Policy — Semilia" };
+export const metadata = {
+  title: "Privacy Policy",
+  description: "How Semilia collects, uses, and protects your personal information.",
+  robots: { index: false },
+};
 
 export default function PrivacyPage() {
   return (
@@ -29,11 +33,11 @@ export default function PrivacyPage() {
         </div>
         <div>
           <h2 className="text-[10px] uppercase tracking-widest text-secondary/40 mb-3">Your Rights</h2>
-          <p>You may request access to, correction of, or deletion of your personal data at any time by contacting us at hello@semilia.com.</p>
+          <p>You may request access to, correction of, or deletion of your personal data at any time by contacting us at tailorgirlfashion@gmail.com.</p>
         </div>
         <div>
           <h2 className="text-[10px] uppercase tracking-widest text-secondary/40 mb-3">Contact</h2>
-          <p>For privacy-related queries, contact us at hello@semilia.com.</p>
+          <p>For privacy-related queries, contact us at tailorgirlfashion@gmail.com.</p>
         </div>
       </div>
     </div>

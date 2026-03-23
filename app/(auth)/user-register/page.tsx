@@ -72,7 +72,18 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen flex">
       {/* Left: Brand panel */}
-      <div className="hidden lg:flex w-1/2 bg-secondary relative flex-col">
+      <div className="hidden lg:flex w-1/2 bg-secondary relative flex-col overflow-hidden">
+        {/* Background fashion image */}
+        <Image
+          src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&auto=format&fit=crop&q=80"
+          alt=""
+          fill
+          className="object-cover object-top"
+          priority
+        />
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-secondary/90 via-secondary/75 to-secondary/55" />
+
         <Image
           src="/semilia-logo-nobg.png"
           alt="Semilia"
@@ -81,7 +92,6 @@ export default function RegisterPage() {
           className="absolute top-10 left-10 object-contain z-10"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-secondary via-secondary/90 to-secondary/70" />
         <div className="absolute bottom-12 left-10 right-10 z-10">
           <p className="font-serif text-5xl text-white leading-tight mb-4">
             Your style,<br />your story.

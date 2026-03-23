@@ -1,4 +1,8 @@
-export const metadata = { title: "Terms of Service — Semilia" };
+export const metadata = {
+  title: "Terms of Service",
+  description: "Semilia terms and conditions governing use of the website and purchases.",
+  robots: { index: false },
+};
 
 export default function TermsPage() {
   return (
@@ -37,7 +41,7 @@ export default function TermsPage() {
         </div>
         <div>
           <h2 className="text-[10px] uppercase tracking-widest text-secondary/40 mb-3">Contact</h2>
-          <p>For questions about these terms, email us at hello@semilia.com.</p>
+          <p>For questions about these terms, email us at tailorgirlfashion@gmail.com.</p>
         </div>
       </div>
     </div>
