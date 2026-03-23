@@ -259,7 +259,7 @@ export default function Navbar() {
       {/* Full-screen overlay menu */}
       {menuOpen && (
         <div
-          className="fixed inset-0 z-[100] flex flex-col bg-secondary overflow-hidden"
+          className="nav-overlay-in fixed inset-0 z-[100] flex flex-col bg-secondary overflow-hidden"
           style={{ height: "100dvh" }}
         >
           {/* Top bar — reduced padding */}
@@ -352,10 +352,15 @@ export default function Navbar() {
           {/* Nav links — scrollable if needed */}
           <nav className="flex-1 overflow-y-auto flex flex-col justify-center px-6 sm:px-8 lg:px-16 py-0 min-h-0">
             {NAV_LINKS.map((link, i) => {
+              const delay = `${0.08 + i * 0.07}s`;
               if (link.children) {
                 const isOpen = openCategory === link.label;
                 return (
-                  <div key={link.label} className="border-b border-white/8 last:border-0">
+                  <div
+                    key={link.label}
+                    className="nav-item-reveal border-b border-white/8 last:border-0"
+                    style={{ animationDelay: delay }}
+                  >
                     <button
                       onClick={() => setOpenCategory(isOpen ? null : link.label)}
                       className="group flex items-baseline gap-3 sm:gap-4 py-2 w-full text-left"
@@ -393,7 +398,8 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="group flex items-baseline gap-3 sm:gap-4 py-2 border-b border-white/8 last:border-0"
+                  className="nav-item-reveal group flex items-baseline gap-3 sm:gap-4 py-2 border-b border-white/8 last:border-0"
+                  style={{ animationDelay: delay }}
                 >
                   <span className="text-white/20 font-sans text-[10px] tabular-nums w-5 flex-shrink-0">
                     {String(i + 1).padStart(2, "0")}

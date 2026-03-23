@@ -5,7 +5,7 @@ import "react-toastify/dist/ReactToastify.css";
 import QueryProvider from "../components/QueryProvider";
 import { CurrencyProvider } from "../lib/CurrencyContext";
 
-const siteUrl = "https://semilia.org";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://semilia-client.vercel.app";
 
 export const metadata = {
   metadataBase: new URL(siteUrl),

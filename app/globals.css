@@ -4,6 +4,34 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+/* Nav overlay item entrance animation */
+@keyframes navReveal {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+.nav-item-reveal {
+  opacity: 0;
+  animation: navReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Overlay itself fades in */
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.nav-overlay-in {
+  animation: overlayIn 0.2s ease forwards;
+}
+
 @layer base {
   html {
     font-family: 'Lato', ui-sans-serif, system-ui, sans-serif;

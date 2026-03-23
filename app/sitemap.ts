@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const base = "https://semilia.org";
+const base = process.env.NEXT_PUBLIC_SITE_URL || "https://semilia-client.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
