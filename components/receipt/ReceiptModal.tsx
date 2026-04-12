@@ -33,30 +33,27 @@ export function ReceiptDocument({ order, reference }: { order: Order; reference?
           background: "#2c1e12",
           padding: "36px 40px 28px",
           textAlign: "center",
+          borderBottom: "2px solid #C8B560",
         }}
       >
-        <p
-          style={{
-            fontFamily: "Georgia, 'Times New Roman', serif",
-            fontSize: 36,
-            color: "#f5ede4",
-            margin: 0,
-            letterSpacing: 6,
-            fontWeight: 400,
-          }}
-        >
-          SEMILIA
-        </p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="https://semilia-client.vercel.app/semilia-logo-nobg.png"
+          alt="SEMILIA"
+          style={{ display: "inline-block", width: 120, height: "auto", maxWidth: 120 }}
+        />
         <p
           style={{
             fontSize: 9,
-            color: "#bfae9e",
+            color: "#C8B560",
             letterSpacing: 4,
             textTransform: "uppercase",
-            margin: "6px 0 0",
+            fontWeight: 700,
+            margin: "10px 0 0",
+            fontFamily: "Arial, sans-serif",
           }}
         >
-          by Tailorgirl Fashion
+          Contemporary African Fashion
         </p>
       </div>
 
@@ -289,17 +286,12 @@ export function ReceiptDocument({ order, reference }: { order: Order; reference?
             <span>·</span>
             <span>tailorgirlfashion@gmail.com</span>
           </div>
-          <p
-            style={{
-              fontFamily: "Georgia, 'Times New Roman', serif",
-              fontSize: 22,
-              color: "#e8ddd4",
-              margin: 0,
-              letterSpacing: 4,
-            }}
-          >
-            SEMILIA
-          </p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://semilia-client.vercel.app/semilia-logo-nobg.png"
+            alt="SEMILIA"
+            style={{ display: "inline-block", width: 80, height: "auto", maxWidth: 80, opacity: 0.18 }}
+          />
         </div>
       </div>
     </div>

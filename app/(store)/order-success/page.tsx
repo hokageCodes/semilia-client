@@ -28,6 +28,19 @@ function OrderSuccessContent() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Verify payment with the server immediately — marks the order as paid
+  // without waiting for the webhook. Only runs for standard (non-international)
+  // paid flows where Paystack returns a reference in the URL.
+  useEffect(() => {
+    if (!reference || isInternational) return;
+    const orderId = urlOrderId ?? localStorage.getItem("pending_order_id");
+    if (!orderId) return;
+    verifyPayment(reference, orderId).catch(() => {
+      // Webhook will catch it — non-fatal if this fails
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reference]);
+
   // Fetch the order — try auth endpoint first, fall back to public track endpoint for guests
   useEffect(() => {
     const orderId = urlOrderId ?? localStorage.getItem("pending_order_id");

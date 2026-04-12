@@ -25,7 +25,6 @@ const NIGERIAN_STATES = [
 ];
 
 const DELIVERY_OPTIONS = [
-  { mode: "test_delivery",     label: "Test Delivery (₦5)",       description: "[TEST ONLY] ₦5 flat fee for payment testing",                      fee: 5,     international: false },
   { mode: "lagos_mainland",    label: "Lagos Mainland",           description: "Delivery within Lagos Mainland",                                   fee: 3500,  international: false },
   { mode: "lagos_island",      label: "Lagos Island",             description: "Delivery within Lagos Island",                                     fee: 4500,  international: false },
   { mode: "nationwide_pickup", label: "Nationwide Pickup",        description: "Pick up at a designated location near you",                        fee: 6500,  international: false },
@@ -106,7 +105,7 @@ export default function CartPage() {
         return;
       }
       localStorage.setItem("pending_order_id", order._id as string);
-      const paymentRes = await initializePayment(guestEmail.trim(), Number(order.totalPrice), order._id as string);
+      const paymentRes = await initializePayment(guestEmail.trim(), order._id as string);
       await openPaystackModal({
         key: process.env.NEXT_PUBLIC_PAYSTACK_KEY!,
         email: guestEmail.trim(),
@@ -157,7 +156,7 @@ export default function CartPage() {
         return;
       }
       localStorage.setItem("pending_order_id", order._id as string);
-      const paymentRes = await initializePayment(user!.email, Number(order.totalPrice), order._id as string);
+      const paymentRes = await initializePayment(user!.email, order._id as string);
       await openPaystackModal({
         key: process.env.NEXT_PUBLIC_PAYSTACK_KEY!,
         email: user!.email,

@@ -82,12 +82,10 @@ export async function verifyPayment(reference: string, orderId: string): Promise
 /** Initialize a Paystack payment transaction */
 export async function initializePayment(
   email: string,
-  amount: number,
   orderId: string
 ): Promise<{ authorization_url: string; reference: string }> {
   const res = await axios.post(`${BASE}/api/paystack/initialize`, {
     email,
-    amount,
     orderId,
   });
   const body = res.data as { status: boolean; message: string; data: { authorization_url: string; reference: string } | null };

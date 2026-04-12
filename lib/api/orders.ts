@@ -43,7 +43,6 @@ export interface Order {
     address?: string;
     city?: string;
     state?: string;
-    street?: string;
     country?: string;
     zipCode?: string;
   };

@@ -57,6 +57,7 @@ export async function openPaystackModal({
     amount: Math.round(amount * 100), // convert naira to kobo, always whole
     ref: reference,
     metadata,
+    ...(channels && channels.length > 0 ? { channels } : {}),
     callback: function (response: any) {
       if (onSuccess) onSuccess(response);
     },

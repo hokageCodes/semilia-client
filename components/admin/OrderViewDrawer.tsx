@@ -327,7 +327,7 @@ export default function OrderViewDrawer({ order, onClose, onUpdated }: Props) {
                   )}
                   <p>
                     {[
-                      order.shippingAddress.address ?? order.shippingAddress.street,
+                      order.shippingAddress.address,
                       order.shippingAddress.city,
                       order.shippingAddress.state,
                       order.shippingAddress.country,
