@@ -8,7 +8,6 @@ import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useState } from "react";
-import { useStoreAuth } from "../../../lib/StoreAuthContext";
 import { registerRequest } from "../../../lib/api/storeAuth";
 
 const registerSchema = Yup.object({
@@ -31,7 +30,6 @@ type Field = "name" | "email" | "password" | "confirmPassword";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { login } = useStoreAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -43,15 +41,10 @@ export default function RegisterPage() {
     onSubmit: async (values, { setFieldError, setSubmitting }) => {
       try {
         await registerRequest(values.name, values.email, values.password);
-        await login(values.email, values.password);
-        toast.success("Account created! Welcome to Semilia.");
-        router.push("/account");
+        router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
       } catch (err: any) {
         const message: string = err?.message ?? "Something went wrong. Please try again.";
-        if (
-          message.toLowerCase().includes("email") &&
-          message.toLowerCase().includes("already exists")
-        ) {
+        if (message.toLowerCase().includes("email") && message.toLowerCase().includes("already")) {
           setFieldError("email", message);
         } else {
           toast.error(message);

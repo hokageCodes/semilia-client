@@ -74,6 +74,11 @@ export async function guestCreateOrder(payload: {
   return res.data;
 }
 
+/** Verify a completed Paystack payment and immediately mark the order as paid */
+export async function verifyPayment(reference: string, orderId: string): Promise<void> {
+  await axios.post(`${BASE}/api/paystack/verify`, { reference, orderId });
+}
+
 /** Initialize a Paystack payment transaction */
 export async function initializePayment(
   email: string,

@@ -8,6 +8,7 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
+import axios from "axios";
 import { loginRequest, type AuthUser } from "./api/storeAuth";
 
 export interface StoreUser {
@@ -25,12 +26,14 @@ interface StoreAuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   updateUser: (changes: Partial<StoreUser>) => void;
+  setSession: (token: string, user: StoreUser) => void;
 }
 
 const StoreAuthContext = createContext<StoreAuthContextValue | null>(null);
 
 const TOKEN_KEY = "store_token";
 const USER_KEY = "store_user";
+const BASE = process.env.NEXT_PUBLIC_API_URL;
 
 function normalizeUser(u: AuthUser): StoreUser {
   return { id: u._id, name: u.name, email: u.email, role: u.role };
@@ -42,19 +45,28 @@ export function StoreAuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const storedToken = localStorage.getItem(TOKEN_KEY);
-      const storedUser = localStorage.getItem(USER_KEY);
-      if (storedToken && storedUser) {
+    async function hydrate() {
+      try {
+        const storedToken = localStorage.getItem(TOKEN_KEY);
+        const storedUser = localStorage.getItem(USER_KEY);
+        if (!storedToken || !storedUser) return;
+
+        // Validate token against the server — auto-logout if user was deleted
+        await axios.get(`${BASE}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${storedToken}` },
+        });
+
         setToken(storedToken);
         setUser(JSON.parse(storedUser));
-      }
-    } catch (err) {
-      if (process.env.NODE_ENV === "development") {
-        console.error("[StoreAuth] Failed to hydrate session:", err);
+      } catch {
+        // Token invalid or user deleted — clear session silently
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+      } finally {
+        setIsLoading(false);
       }
     }
-    setIsLoading(false);
+    hydrate();
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
@@ -82,9 +94,16 @@ export function StoreAuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const setSession = useCallback((token: string, user: StoreUser) => {
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    setToken(token);
+    setUser(user);
+  }, []);
+
   return (
     <StoreAuthContext.Provider
-      value={{ user, token, isLoggedIn: !!user, isLoading, login, logout, updateUser }}
+      value={{ user, token, isLoggedIn: !!user, isLoading, login, logout, updateUser, setSession }}
     >
       {children}
     </StoreAuthContext.Provider>

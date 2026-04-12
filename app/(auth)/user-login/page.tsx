@@ -38,12 +38,13 @@ function LoginForm() {
         router.push(redirect);
       } catch (err: any) {
         const message: string = err?.message ?? "Something went wrong. Please try again.";
-        // Surface credential errors at field level; everything else as a toast
-        if (
+        if (message.toLowerCase().includes("verify your email")) {
+          router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
+        } else if (
           message.toLowerCase().includes("invalid email or password") ||
           message.toLowerCase().includes("invalid credentials")
         ) {
-          setFieldError("email", " "); // blank sentinel — just highlights field
+          setFieldError("email", " ");
           setFieldError("password", message);
         } else {
           toast.error(message);

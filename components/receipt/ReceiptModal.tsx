@@ -76,7 +76,7 @@ export function ReceiptDocument({ order, reference }: { order: Order; reference?
             Order Receipt
           </p>
           <p style={{ fontSize: 13, color: "#2c1e12", fontFamily: "monospace", fontWeight: 700, margin: "3px 0 0" }}>
-            {order.orderNumber}
+            Order ID: {order.orderNumber}
           </p>
         </div>
         <div style={{ textAlign: "right" }}>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CheckCircle, Package, ArrowRight, Download, Mail } from "lucide-react";
 import { useCart } from "../../../lib/CartContext";
 import { fetchMyOrderById, trackOrderById, type Order } from "../../../lib/api/orders";
+import { verifyPayment } from "../../../lib/api/cart";
 import { ReceiptModal } from "../../../components/receipt/ReceiptModal";
 
 // ── Main success content ───────────────────────────────────────────────────────
@@ -70,6 +71,12 @@ function OrderSuccessContent() {
           <h1 className="font-serif text-4xl text-secondary leading-tight mb-4">
             {isInternational ? <>Order placed —<br />check your email.</> : <>Hey friend!<br />Order confirmed.</>}
           </h1>
+          {order?.orderNumber && (
+            <p className="font-sans text-xs text-muted-foreground mb-2">
+              <span className="font-semibold">Order ID:</span>{' '}
+              <span className="font-mono">{order.orderNumber}</span>
+            </p>
+          )}
           <p className="font-sans text-sm text-secondary/55 leading-relaxed mb-2">
             {isInternational
               ? "Your international order is in. We've emailed you a confirmation and will send a payment link once shipping is calculated."

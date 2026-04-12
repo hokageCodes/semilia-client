@@ -110,7 +110,7 @@ export default function CartPage() {
       await openPaystackModal({
         key: process.env.NEXT_PUBLIC_PAYSTACK_KEY!,
         email: guestEmail.trim(),
-        amount: Math.round(Number(order.totalPrice) * 100),
+        amount: Number(order.totalPrice),
         reference: paymentRes.reference,
         channels: ['bank_transfer'],
         metadata: { orderId: order._id },
@@ -161,7 +161,7 @@ export default function CartPage() {
       await openPaystackModal({
         key: process.env.NEXT_PUBLIC_PAYSTACK_KEY!,
         email: user!.email,
-        amount: Math.round(Number(order.totalPrice) * 100),
+        amount: Number(order.totalPrice),
         reference: paymentRes.reference,
         channels: ['bank_transfer'],
         metadata: { orderId: order._id },

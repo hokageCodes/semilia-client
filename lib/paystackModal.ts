@@ -1,3 +1,9 @@
+// TypeScript declaration for PaystackPop
+declare global {
+  interface Window {
+    PaystackPop?: any;
+  }
+}
 // Paystack Modal Integration for Next.js
 // This is a utility to open the Paystack inline modal securely from the client side.
 // Usage: import { openPaystackModal } from './paystackModal';
@@ -48,15 +54,22 @@ export async function openPaystackModal({
   const handler = (window as any).PaystackPop.setup({
     key,
     email,
-    amount, // in kobo
+    amount: Math.round(amount * 100), // convert naira to kobo, always whole
     ref: reference,
     metadata,
-    ...(channels ? { channels } : {}),
     callback: function (response: any) {
       if (onSuccess) onSuccess(response);
     },
     onClose: function () {
       if (onClose) onClose();
+    },
+    onLoad: function () {
+      // Log config for debugging
+      if (typeof window !== 'undefined' && window.PaystackPop) {
+        try {
+          console.log('[Paystack Modal Config]', { key, email, amount, reference, metadata });
+        } catch (e) {}
+      }
     },
   });
   handler.openIframe();

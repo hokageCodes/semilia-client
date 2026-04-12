@@ -38,9 +38,8 @@ export default function PayOrderPage() {
       await openPaystackModal({
         key: process.env.NEXT_PUBLIC_PAYSTACK_KEY!,
         email: email.trim(),
-        amount: Math.round(order.totalPrice * 100),
+        amount: Number(order.totalPrice), // pass naira, not kobo
         reference: paymentRes.reference,
-        channels: ["card"],
         onSuccess: () => {
           clearCart();
           router.push(`/order-success?reference=${paymentRes.reference}&orderId=${order._id}`);

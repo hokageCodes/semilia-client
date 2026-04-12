@@ -63,18 +63,34 @@ export async function registerRequest(
   name: string,
   email: string,
   password: string,
-): Promise<RegisterResponse> {
+): Promise<{ status: string; message: string; email: string }> {
   try {
-    const res = await axios.post<RegisterResponse>(`${BASE}/register`, {
-      name,
-      email,
-      password,
-    });
+    const res = await axios.post(`${BASE}/register`, { name, email, password });
     return res.data;
   } catch (err) {
     if (process.env.NODE_ENV === "development") {
       console.error("[Auth/register] error:", err);
     }
+    throw new Error(extractMessage(err));
+  }
+}
+
+export async function verifyEmailRequest(
+  email: string,
+  code: string,
+): Promise<LoginResponse> {
+  try {
+    const res = await axios.post<LoginResponse>(`${BASE}/verify-email`, { email, code });
+    return res.data;
+  } catch (err) {
+    throw new Error(extractMessage(err));
+  }
+}
+
+export async function resendVerificationRequest(email: string): Promise<void> {
+  try {
+    await axios.post(`${BASE}/resend-verification`, { email });
+  } catch (err) {
     throw new Error(extractMessage(err));
   }
 }
