@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Heart, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { fetchProducts, type Product } from "../../../lib/api/products";
 import { useCurrency } from "../../../lib/CurrencyContext";
 
@@ -87,7 +87,7 @@ function ProductCard({ product }: { product: Product }) {
   const hasMultiple = images.length > 1;
 
   const [idx, setIdx] = useState(0);
-  const [liked, setLiked] = useState(false);
+  // Wishlist removed
   const touchStartX = useRef<number | null>(null);
 
   // Autoplay when multiple images
@@ -140,14 +140,7 @@ function ProductCard({ product }: { product: Product }) {
           </div>
         )}
 
-        {/* Wishlist — always visible, toggleable */}
-        <button
-          onClick={(e) => { e.preventDefault(); setLiked((l) => !l); }}
-          className="absolute top-3 right-3 w-8 h-8 bg-white/90 hover:bg-white flex items-center justify-center shadow-sm z-10 transition-colors"
-          aria-label="Add to wishlist"
-        >
-          <Heart size={14} className={liked ? "text-primary fill-primary" : "text-secondary"} />
-        </button>
+        {/* Wishlist removed */}
 
         {/* Bottom: dots + Add to Cart — always visible */}
         <div className="absolute inset-x-0 bottom-0 z-10">

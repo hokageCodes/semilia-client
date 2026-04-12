@@ -25,6 +25,7 @@ export interface Variant {
 
 export interface ProductPayload {
   name: string;
+  slug?: string;
   description?: string;
   brand?: string;
   price: number;
@@ -35,7 +36,10 @@ export interface ProductPayload {
   isFeatured?: boolean;
   tags?: string[];
   images?: ProductImage[];
+  mainImage?: string;
   variants?: Variant[];
+  metaTitle?: string;
+  metaDescription?: string;
 }
 
 export interface Product extends ProductPayload {
@@ -95,7 +99,7 @@ export async function uploadProductImage(file: File): Promise<ProductImage> {
   const formData = new FormData();
   formData.append("image", file);
   const res = await axios.post(`${BASE}/upload-image`, formData, {
-    headers: { ...authHeaders(), "Content-Type": "multipart/form-data" },
+    headers: authHeaders(),
   });
   return { url: res.data.url, public_id: res.data.public_id };
 }

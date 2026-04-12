@@ -4,11 +4,12 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { Heart, ChevronLeft, ChevronRight, ShoppingBag, Plus, Minus } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShoppingBag, Plus, Minus, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { fetchProductById } from "../../../../lib/api/products";
 import { useCart } from "../../../../lib/CartContext";
 import { useCurrency } from "../../../../lib/CurrencyContext";
+// Wishlist removed
 
 export default function ProductDetailPage() {
   const { id } = useParams() as { id: string };
@@ -23,7 +24,7 @@ export default function ProductDetailPage() {
   const cart = useCart();
   const { formatPrice } = useCurrency();
   const [activeImg, setActiveImg] = useState(0);
-  const [liked, setLiked] = useState(false);
+  // Wishlist removed
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
 
@@ -112,7 +113,7 @@ export default function ProductDetailPage() {
       <div className="flex items-center gap-2 mb-8">
         <Link href="/" className="text-[10px] font-sans uppercase tracking-widest text-secondary/40 hover:text-primary transition-colors">Home</Link>
         <span className="text-secondary/20 text-[10px]">/</span>
-        <Link href="/collections" className="text-[10px] font-sans uppercase tracking-widest text-secondary/40 hover:text-primary transition-colors">Collections</Link>
+        <Link href="/categories" className="text-[10px] font-sans uppercase tracking-widest text-secondary/40 hover:text-primary transition-colors">Categories</Link>
         <span className="text-secondary/20 text-[10px]">/</span>
         <span className="text-[10px] font-sans uppercase tracking-widest text-secondary truncate max-w-[160px]">
           {product.name}
@@ -142,21 +143,8 @@ export default function ProductDetailPage() {
               </span>
             )}
 
-            {/* Out of stock */}
-            {product.countInStock === 0 && (
-              <span className="absolute top-4 left-4 text-[9px] font-sans font-bold uppercase tracking-widest bg-secondary text-white px-2 py-1 z-10">
-                Sold Out
-              </span>
-            )}
 
-            {/* Wishlist */}
-            <button
-              onClick={() => setLiked((l) => !l)}
-              className="absolute top-4 right-4 w-9 h-9 bg-white/90 hover:bg-white flex items-center justify-center shadow-sm z-10 transition-colors"
-            >
-              <Heart size={15} className={liked ? "text-primary fill-primary" : "text-secondary"} />
-            </button>
-
+            {/* Wishlist removed */}
             {/* Prev / Next arrows */}
             {images.length > 1 && (
               <>
@@ -260,19 +248,15 @@ export default function ProductDetailPage() {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {variant.options.map((opt) => {
-                      const outOfStock = opt.stock !== undefined && opt.stock === 0;
                       const isSelected = selectedOptions[variant.name] === opt.value;
                       return (
                         <button
                           key={opt.value}
-                          disabled={outOfStock}
                           onClick={() =>
                             setSelectedOptions((prev) => ({ ...prev, [variant.name]: opt.value }))
                           }
                           className={`px-3 py-1.5 text-[11px] font-sans font-medium uppercase tracking-widest border transition-colors ${
-                            outOfStock
-                              ? "border-secondary/10 text-secondary/20 cursor-not-allowed line-through"
-                              : isSelected
+                            isSelected
                               ? "border-secondary bg-secondary text-white"
                               : "border-secondary/20 text-secondary/70 hover:border-secondary hover:text-secondary"
                           }`}
@@ -287,51 +271,37 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          {/* Stock */}
-          <p className={`text-[10px] font-sans uppercase tracking-widest mb-5 ${
-            product.countInStock === 0 ? "text-red-400" : product.countInStock <= 5 ? "text-amber-400" : "text-green-500/70"
-          }`}>
-            {product.countInStock === 0
-              ? "Out of Stock"
-              : product.countInStock <= 5
-              ? `Only ${product.countInStock} left`
-              : "In Stock"}
-          </p>
-
           {/* Qty stepper */}
-          {product.countInStock > 0 && (
-            <div className="flex items-center gap-4 mb-4">
-              <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-secondary/50">Quantity</p>
-              <div className="flex items-center gap-1 border border-secondary/20 rounded-sm">
-                <button
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="w-9 h-9 flex items-center justify-center text-secondary/50 hover:text-secondary transition-colors"
-                  aria-label="Decrease quantity"
-                >
-                  <Minus size={13} />
-                </button>
-                <span className="w-8 text-center font-sans text-sm text-secondary tabular-nums select-none">
-                  {qty}
-                </span>
-                <button
-                  onClick={() => setQty((q) => Math.min(product.countInStock, q + 1))}
-                  className="w-9 h-9 flex items-center justify-center text-secondary/50 hover:text-secondary transition-colors"
-                  aria-label="Increase quantity"
-                >
-                  <Plus size={13} />
-                </button>
-              </div>
+          <div className="flex items-center gap-4 mb-4">
+            <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-secondary/50">Quantity</p>
+            <div className="flex items-center gap-1 border border-secondary/20 rounded-sm">
+              <button
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                className="w-9 h-9 flex items-center justify-center text-secondary/50 hover:text-secondary transition-colors"
+                aria-label="Decrease quantity"
+              >
+                <Minus size={13} />
+              </button>
+              <span className="w-8 text-center font-sans text-sm text-secondary tabular-nums select-none">
+                {qty}
+              </span>
+              <button
+                onClick={() => setQty((q) => q + 1)}
+                className="w-9 h-9 flex items-center justify-center text-secondary/50 hover:text-secondary transition-colors"
+                aria-label="Increase quantity"
+              >
+                <Plus size={13} />
+              </button>
             </div>
-          )}
+          </div>
 
           {/* Add to cart */}
           <button
             onClick={handleAddToBag}
-            disabled={product.countInStock === 0}
-            className="flex items-center justify-center gap-2 w-full py-4 bg-secondary text-white font-sans text-[11px] font-semibold uppercase tracking-widest hover:bg-secondary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed mb-3"
+            className="flex items-center justify-center gap-2 w-full py-4 bg-secondary text-white font-sans text-[11px] font-semibold uppercase tracking-widest hover:bg-secondary/90 transition-colors mb-3"
           >
             <ShoppingBag size={15} />
-            {product.countInStock === 0 ? "Sold Out" : "Add to Bag"}
+            Add to Bag
           </button>
 
           {/* Tags */}

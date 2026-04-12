@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Search, ShoppingBag, User, Menu, X, LayoutDashboard, Package, LogOut, ChevronDown } from "lucide-react";
+import { Search, ShoppingBag, User, Menu, X, ChevronDown, LayoutDashboard, Package, LogOut } from "lucide-react";
 import SearchDropdown from "./SearchDropdown";
 import { useCart } from "../../lib/CartContext";
 import { useStoreAuth } from "../../lib/StoreAuthContext";
@@ -259,131 +259,80 @@ export default function Navbar() {
       {/* Full-screen overlay menu */}
       {menuOpen && (
         <div
-          className="nav-overlay-in fixed inset-0 z-[100] flex flex-col bg-secondary overflow-hidden"
+          className="nav-overlay-in fixed inset-0 z-[100] flex flex-col bg-white overflow-hidden"
           style={{ height: "100dvh" }}
         >
-          {/* Top bar — reduced padding */}
-          <div className="flex-shrink-0 flex items-center justify-between px-4 sm:px-5 lg:px-8 py-1 border-b border-white/10">
+          {/* Top bar */}
+          <div className="flex-shrink-0 flex items-center justify-between px-6 sm:px-8 lg:px-12 py-4 border-b border-secondary/8">
             <Link href="/" onClick={() => setMenuOpen(false)}>
               <Image
                 src="/semilia-logo-nobg.png"
                 alt="Semilia"
-                width={120}
-                height={44}
-                className="object-contain brightness-0 invert opacity-90"
+                width={110}
+                height={40}
+                className="object-contain"
               />
             </Link>
-            <button
-              onClick={() => setMenuOpen(false)}
-              className="text-white/60 hover:text-primary transition-colors p-1"
-              aria-label="Close menu"
-            >
-              <X size={24} />
-            </button>
-          </div>
-
-          {/* Auth strip */}
-          <div className="flex-shrink-0 px-6 sm:px-8 lg:px-16 py-4 border-b border-white/10">
-            {isLoggedIn ? (
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-primary/20 border border-primary/20 flex items-center justify-center flex-shrink-0">
-                    <span className="font-sans text-sm font-semibold text-primary uppercase leading-none">
-                      {user?.name?.[0] ?? user?.email?.[0] ?? "U"}
-                    </span>
-                  </div>
-                  <div className="min-w-0">
-                    {user?.name && (
-                      <p className="font-sans text-sm text-white/80 font-medium leading-tight truncate">
-                        {user.name}
-                      </p>
-                    )}
-                    <p className="font-sans text-[11px] text-white/40 truncate leading-tight">
-                      {user?.email}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-0.5 flex-shrink-0">
-                  <Link
-                    href="/account"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-1.5 font-sans text-[10px] uppercase tracking-widest text-white/50 hover:text-white transition-colors px-3 py-1.5 rounded-sm hover:bg-white/5"
-                  >
-                    <LayoutDashboard size={11} />
-                    Dashboard
+            <div className="flex items-center gap-5">
+              {isLoggedIn ? (
+                <div className="flex items-center gap-4">
+                  <span className="font-sans text-xs text-secondary/50 hidden sm:block">
+                    {user?.name?.split(" ")[0] ?? user?.email}
+                  </span>
+                  <Link href="/account" onClick={() => setMenuOpen(false)} className="font-sans text-[10px] uppercase tracking-widest text-secondary/50 hover:text-secondary transition-colors">
+                    Account
                   </Link>
-                  <span className="text-white/15 text-xs select-none px-0.5">|</span>
-                  <Link
-                    href="/account/orders"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-1.5 font-sans text-[10px] uppercase tracking-widest text-white/50 hover:text-white transition-colors px-3 py-1.5 rounded-sm hover:bg-white/5"
-                  >
-                    <Package size={11} />
-                    Orders
-                  </Link>
-                  <span className="text-white/15 text-xs select-none px-0.5">|</span>
-                  <button
-                    onClick={() => { logout(); setMenuOpen(false); }}
-                    className="flex items-center gap-1.5 font-sans text-[10px] uppercase tracking-widest text-white/35 hover:text-red-400 transition-colors px-3 py-1.5 rounded-sm hover:bg-white/5"
-                  >
-                    <LogOut size={11} />
+                  <button onClick={() => { logout(); setMenuOpen(false); }} className="font-sans text-[10px] uppercase tracking-widest text-secondary/30 hover:text-red-500 transition-colors">
                     Logout
                   </button>
                 </div>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="font-sans text-[10px] uppercase tracking-widest text-white/25 mb-0.5">My Account</p>
-                  <p className="font-sans text-xs text-white/40">Sign in to access your orders & wishlist</p>
-                </div>
-                <Link
-                  href="/user-login"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex-shrink-0 flex items-center gap-2 font-sans text-[10px] uppercase tracking-widest text-primary border border-primary/30 hover:border-primary hover:bg-primary/10 transition-colors px-4 py-2"
-                >
-                  <User size={12} />
+              ) : (
+                <Link href="/user-login" onClick={() => setMenuOpen(false)} className="font-sans text-[10px] uppercase tracking-widest text-primary hover:text-primary/70 transition-colors">
                   Sign In
                 </Link>
-              </div>
-            )}
+              )}
+              <button
+                onClick={() => setMenuOpen(false)}
+                className="text-secondary/50 hover:text-secondary transition-colors"
+                aria-label="Close menu"
+              >
+                <X size={22} />
+              </button>
+            </div>
           </div>
 
-          {/* Nav links — scrollable if needed */}
-          <nav className="flex-1 overflow-y-auto flex flex-col justify-center px-6 sm:px-8 lg:px-16 py-0 min-h-0">
+          {/* Nav links */}
+          <nav className="flex-1 overflow-y-auto px-6 sm:px-8 lg:px-12 py-6">
             {NAV_LINKS.map((link, i) => {
-              const delay = `${0.08 + i * 0.07}s`;
+              const delay = `${0.05 + i * 0.05}s`;
               if (link.children) {
                 const isOpen = openCategory === link.label;
                 return (
                   <div
                     key={link.label}
-                    className="nav-item-reveal border-b border-white/8 last:border-0"
+                    className="nav-item-reveal border-b border-secondary/8 last:border-0"
                     style={{ animationDelay: delay }}
                   >
                     <button
                       onClick={() => setOpenCategory(isOpen ? null : link.label)}
-                      className="group flex items-baseline gap-3 sm:gap-4 py-2 w-full text-left"
+                      className="group flex items-center justify-between w-full py-4 text-left"
                     >
-                      <span className="text-white/20 font-sans text-[10px] tabular-nums w-5 flex-shrink-0">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <span className="font-serif text-3xl sm:text-4xl lg:text-5xl text-white group-hover:text-primary transition-colors leading-tight flex-1">
+                      <span className="font-serif text-2xl sm:text-3xl text-secondary group-hover:text-primary transition-colors leading-tight">
                         {link.label}
                       </span>
                       <ChevronDown
-                        size={20}
-                        className={`text-white/40 flex-shrink-0 self-center transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                        size={16}
+                        className={`text-secondary/30 flex-shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
                       />
                     </button>
                     {isOpen && (
-                      <div className="pl-8 pb-3 flex flex-col gap-1">
+                      <div className="pb-4 flex flex-wrap gap-2">
                         {link.children.map((child) => (
                           <Link
                             key={child.href}
                             href={child.href}
                             onClick={() => { setMenuOpen(false); setOpenCategory(null); }}
-                            className="font-sans text-sm tracking-widest text-white/50 hover:text-primary transition-colors py-1.5"
+                            className="inline-flex items-center px-3 py-1.5 rounded-full border border-secondary/15 font-sans text-xs text-secondary/60 hover:border-primary hover:text-secondary transition-all"
                           >
                             {child.label}
                           </Link>
@@ -398,13 +347,10 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="nav-item-reveal group flex items-baseline gap-3 sm:gap-4 py-2 border-b border-white/8 last:border-0"
+                  className="nav-item-reveal group flex items-center py-4 border-b border-secondary/8 last:border-0"
                   style={{ animationDelay: delay }}
                 >
-                  <span className="text-white/20 font-sans text-[10px] tabular-nums w-5 flex-shrink-0">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="font-serif text-3xl sm:text-4xl lg:text-5xl text-white group-hover:text-primary transition-colors leading-tight">
+                  <span className="font-serif text-2xl sm:text-3xl text-secondary group-hover:text-primary transition-colors leading-tight">
                     {link.label}
                   </span>
                 </Link>
@@ -412,19 +358,18 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Bottom: search bar */}
-          <div className="flex-shrink-0 px-6 sm:px-8 lg:px-16 py-3 border-t border-white/10 flex flex-col items-center gap-2">
-            <p className="text-white/30 text-[10px] font-sans uppercase tracking-widest">
-              What are you looking for?
+          {/* Bottom strip */}
+          <div className="flex-shrink-0 px-6 sm:px-8 lg:px-12 py-4 border-t border-secondary/8 flex items-center justify-between">
+            <p className="font-sans text-[10px] uppercase tracking-widest text-secondary/25">
+              Semilia · by Tailorgirl Fashion
             </p>
-            <div className="w-full max-w-xl">
-              <SearchDropdown
-                size="lg"
-                showButton
-                dropUp
-                onClose={() => setMenuOpen(false)}
-              />
-            </div>
+            <button
+              onClick={() => { setMenuOpen(false); setSearchOpen(true); }}
+              className="flex items-center gap-2 font-sans text-[10px] uppercase tracking-widest text-secondary/40 hover:text-secondary transition-colors"
+            >
+              <Search size={13} />
+              Search
+            </button>
           </div>
         </div>
       )}

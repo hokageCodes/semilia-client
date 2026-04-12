@@ -2,6 +2,7 @@
 import "./globals.css";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import Script from "next/script";
 import QueryProvider from "../components/QueryProvider";
 import { CurrencyProvider } from "../lib/CurrencyContext";
 
@@ -62,13 +63,29 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+      <head />
       <body>
         <QueryProvider>
           <CurrencyProvider>
             {children}
           </CurrencyProvider>
         </QueryProvider>
-        <ToastContainer position="top-right" autoClose={3000} />
+        <ToastContainer
+          position="top-right"
+          autoClose={4000}
+          hideProgressBar={false}
+          newestOnTop
+          closeOnClick
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          toastStyle={{
+            fontFamily: "var(--font-sans, Arial, sans-serif)",
+            fontSize: "13px",
+            borderRadius: "6px",
+          }}
+        />
+        {/* Paystack script removed: loaded dynamically by openPaystackModal */}
       </body>
     </html>
   );

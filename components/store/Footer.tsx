@@ -19,10 +19,9 @@ const LINKS = {
   ],
   Company: [
     { label: "About Semilia", href: "/about" },
-    { label: "Careers", href: "/careers" },
-    { label: "Press", href: "/press" },
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Terms of Service", href: "/terms" },
+    { label: "Cookies", href: "/cookies" },
   ],
 };
 
@@ -86,15 +85,10 @@ export default function Footer() {
 
       {/* Bottom bar */}
       <div className="border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-5 flex justify-center">
           <p className="text-xs font-sans text-white/40">
             © {new Date().getFullYear()} Semilia. All rights reserved.
           </p>
-          <div className="flex items-center gap-5">
-            <Link href="/privacy" className="text-xs font-sans text-white/40 hover:text-white/70 transition-colors">Privacy</Link>
-            <Link href="/terms" className="text-xs font-sans text-white/40 hover:text-white/70 transition-colors">Terms</Link>
-            <Link href="/cookies" className="text-xs font-sans text-white/40 hover:text-white/70 transition-colors">Cookies</Link>
-          </div>
         </div>
       </div>
     </footer>

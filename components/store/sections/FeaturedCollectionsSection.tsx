@@ -4,6 +4,15 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { fetchCollections, type Collection } from "../../../lib/api/collections";
 
+function getCurrentSeason(): string {
+  const now = new Date();
+  const month = now.getMonth();
+  const year = now.getFullYear();
+  return month < 6 ? `Spring / Summer ${year}` : `Autumn / Winter ${year}`;
+}
+
+const CURRENT_SEASON = getCurrentSeason();
+
 export default function FeaturedCollectionsSection() {
   const { data: collections = [], isLoading, isError } = useQuery<Collection[]>({
     queryKey: ["collections"],
@@ -69,11 +78,16 @@ export default function FeaturedCollectionsSection() {
         {/* Header */}
         <div className="mb-8">
           <div className="flex flex-col items-center lg:flex-row lg:items-end lg:justify-between">
-            <h2 className="font-serif text-3xl lg:text-4xl text-secondary leading-tight text-center lg:text-left">
-              Shop By Categories
-            </h2>
+            <div>
+              <p className="text-[10px] font-sans font-semibold uppercase tracking-[0.35em] text-primary mb-2">
+                {CURRENT_SEASON}
+              </p>
+              <h2 className="font-serif text-3xl lg:text-4xl text-secondary leading-tight text-center lg:text-left">
+                Our Categories
+              </h2>
+            </div>
             <Link
-              href="/collections"
+              href="/categories"
               className="hidden lg:flex items-center gap-1.5 text-[11px] font-sans font-semibold uppercase tracking-widest text-primary border-b border-primary/40 hover:border-primary pb-0.5 transition-colors"
             >
               View All <ArrowRight size={12} />
@@ -105,14 +119,9 @@ export default function FeaturedCollectionsSection() {
 
               {/* Text */}
               <div className="absolute bottom-0 left-0 right-0 p-4">
-                <p className="font-serif text-xl text-white leading-tight mb-1">
+                <p className="font-serif text-xl text-white leading-tight mb-2">
                   {col.name}
                 </p>
-                {col.season && (
-                  <p className="text-[10px] font-sans text-white/40 uppercase tracking-widest mb-2">
-                    {col.season}
-                  </p>
-                )}
                 <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-primary flex items-center gap-1">
                   Shop Now
                   <span className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
@@ -127,7 +136,7 @@ export default function FeaturedCollectionsSection() {
         {/* Mobile CTA */}
         <div className="flex justify-center mt-6 lg:hidden">
           <Link
-            href="/collections"
+            href="/categories"
             className="flex items-center gap-1.5 text-[11px] font-sans font-semibold uppercase tracking-widest text-primary border-b border-primary/40 hover:border-primary pb-0.5 transition-colors"
           >
             View All <ArrowRight size={12} />

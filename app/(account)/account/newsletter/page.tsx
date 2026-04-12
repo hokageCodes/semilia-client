@@ -7,6 +7,7 @@ import { ArrowLeft, Mail, Loader2 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useStoreAuth } from "../../../../lib/StoreAuthContext";
 import { checkNewsletterStatus, subscribeNewsletter, unsubscribeNewsletter } from "../../../../lib/api/newsletter";
+import { toastSuccess, toastError } from "../../../../lib/toast";
 
 export default function NewsletterPage() {
   const router = useRouter();
@@ -31,7 +32,11 @@ export default function NewsletterPage() {
         await subscribeNewsletter(user!.email);
       }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["newsletter-status", user?.email] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["newsletter-status", user?.email] });
+      toastSuccess(data?.subscribed ? "Unsubscribed from newsletter." : "You're on the list!");
+    },
+    onError: (err) => toastError(err, "Could not update subscription. Please try again."),
   });
 
   if (authLoading || !user) {

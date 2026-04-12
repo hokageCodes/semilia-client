@@ -11,11 +11,15 @@ import {
   Mail,
   Settings,
   LogOut,
+  Layers,
+  BookOpen,
 } from "lucide-react";
 
 const navItems = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Products", href: "/admin/products", icon: ShoppingBag },
+  { label: "Collections", href: "/admin/collections", icon: Layers },
+  { label: "Logbook", href: "/admin/logbook", icon: BookOpen },
   { label: "Orders", href: "/admin/orders", icon: ClipboardList },
   { label: "Customers", href: "/admin/customers", icon: Users },
   { label: "Analytics", href: "/admin/analytics", icon: BarChart2 },

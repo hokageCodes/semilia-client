@@ -40,3 +40,7 @@ export async function updateProfile(data: {
   const res = await axios.put(`${BASE}/profile`, data, { headers: headers() });
   return res.data;
 }
+
+export async function deleteAccount(): Promise<void> {
+  await axios.delete(`${BASE}/account`, { headers: headers() });
+}

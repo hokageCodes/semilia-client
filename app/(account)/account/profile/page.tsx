@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Loader2, CheckCircle, AlertCircle } from "lucide-react";
+import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
 import { useStoreAuth } from "../../../../lib/StoreAuthContext";
-import { updateProfile } from "../../../../lib/api/users";
+import { updateProfile, deleteAccount } from "../../../../lib/api/users";
+import { toastSuccess, toastError } from "../../../../lib/toast";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, isLoggedIn, isLoading, updateUser } = useStoreAuth();
+  const { user, isLoggedIn, isLoading, updateUser, logout } = useStoreAuth();
 
   useEffect(() => {
     if (!isLoading && !isLoggedIn) router.replace("/user-login?redirect=/account/profile");
@@ -17,12 +18,13 @@ export default function ProfilePage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
   const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
+
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteConfirmEmail, setDeleteConfirmEmail] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -39,43 +41,55 @@ export default function ProfilePage() {
     );
   }
 
-  async function handleSaveInfo(e: React.FormEvent) {
+  async function handleSaveInfo(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSaving(true);
-    setFeedback(null);
     try {
       const updated = await updateProfile({ name: name.trim(), email: email.trim() });
       updateUser({ name: updated.name, email: updated.email });
-      setFeedback({ type: "success", message: "Profile updated successfully." });
-    } catch {
-      setFeedback({ type: "error", message: "Failed to update profile. Please try again." });
+      toastSuccess("Profile updated.");
+    } catch (err) {
+      toastError(err, "Failed to update profile. Please try again.");
     } finally {
       setSaving(false);
     }
   }
 
-  async function handleChangePassword(e: React.FormEvent) {
+  async function handleChangePassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      setFeedback({ type: "error", message: "New passwords do not match." });
+      toastError("New passwords do not match.");
       return;
     }
     if (newPassword.length < 6) {
-      setFeedback({ type: "error", message: "Password must be at least 6 characters." });
+      toastError("Password must be at least 6 characters.");
       return;
     }
     setSaving(true);
-    setFeedback(null);
     try {
       await updateProfile({ password: newPassword });
-      setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setFeedback({ type: "success", message: "Password changed successfully." });
-    } catch {
-      setFeedback({ type: "error", message: "Failed to change password. Please try again." });
+      toastSuccess("Password changed successfully.");
+    } catch (err) {
+      toastError(err, "Failed to change password. Please try again.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    if (deleteConfirmEmail.trim().toLowerCase() !== user.email.toLowerCase()) return;
+    setDeleting(true);
+    try {
+      await deleteAccount();
+      logout();
+      router.replace("/");
+    } catch (err) {
+      toastError(err, "Could not delete account. Please try again.");
+      setShowDeleteModal(false);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -91,20 +105,6 @@ export default function ProfilePage() {
           <h1 className="font-serif text-2xl lg:text-3xl text-secondary">Profile</h1>
         </div>
       </div>
-
-      {/* Feedback */}
-      {feedback && (
-        <div className={`flex items-center gap-2 px-4 py-3 rounded-lg mb-6 text-sm font-sans ${
-          feedback.type === "success"
-            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-            : "bg-red-50 text-red-600 border border-red-200"
-        }`}>
-          {feedback.type === "success"
-            ? <CheckCircle size={15} className="flex-shrink-0" />
-            : <AlertCircle size={15} className="flex-shrink-0" />}
-          {feedback.message}
-        </div>
-      )}
 
       {/* Profile info */}
       <form onSubmit={handleSaveInfo} className="bg-white border border-border rounded-xl p-6 mb-5 space-y-4">
@@ -143,7 +143,7 @@ export default function ProfilePage() {
       </form>
 
       {/* Change password */}
-      <form onSubmit={handleChangePassword} className="bg-white border border-border rounded-xl p-6 space-y-4">
+      <form onSubmit={handleChangePassword} className="bg-white border border-border rounded-xl p-6 mb-5 space-y-4">
         <h2 className="font-sans text-xs font-semibold uppercase tracking-widest text-secondary/40 mb-2">Change Password</h2>
 
         <div>
@@ -180,6 +180,56 @@ export default function ProfilePage() {
           Update Password
         </button>
       </form>
+
+      {/* Danger zone */}
+      <div className="bg-white border border-red-100 rounded-xl p-6">
+        <h2 className="font-sans text-xs font-semibold uppercase tracking-widest text-red-400 mb-1">Danger Zone</h2>
+        <p className="font-sans text-xs text-secondary/50 mb-4">
+          Permanently delete your account and all associated data. This cannot be undone.
+        </p>
+        <button
+          onClick={() => setShowDeleteModal(true)}
+          className="flex items-center gap-2 px-5 py-2.5 border border-red-200 text-red-500 font-sans text-[10px] uppercase tracking-widest hover:bg-red-50 transition-colors rounded-sm"
+        >
+          <Trash2 size={13} />
+          Delete My Account
+        </button>
+      </div>
+
+      {/* Delete confirmation modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+            <h3 className="font-serif text-xl text-secondary mb-2">Delete your account?</h3>
+            <p className="font-sans text-sm text-secondary/55 leading-relaxed mb-5">
+              This will permanently erase your account and all your data. To confirm, type your email address below.
+            </p>
+            <input
+              type="email"
+              value={deleteConfirmEmail}
+              onChange={(e) => setDeleteConfirmEmail(e.target.value)}
+              placeholder={user.email}
+              className="w-full px-3.5 py-2.5 border border-border rounded-lg font-sans text-sm text-secondary bg-white focus:outline-none focus:border-red-300 transition-colors mb-4"
+            />
+            <div className="flex gap-3">
+              <button
+                onClick={() => { setShowDeleteModal(false); setDeleteConfirmEmail(""); }}
+                className="flex-1 py-2.5 border border-border text-secondary font-sans text-[10px] uppercase tracking-widest hover:bg-muted transition-colors rounded-sm"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteAccount}
+                disabled={deleting || deleteConfirmEmail.trim().toLowerCase() !== user.email.toLowerCase()}
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-red-500 text-white font-sans text-[10px] uppercase tracking-widest hover:bg-red-600 transition-colors disabled:opacity-40 rounded-sm"
+              >
+                {deleting && <Loader2 size={13} className="animate-spin" />}
+                Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

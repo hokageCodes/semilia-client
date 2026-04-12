@@ -34,7 +34,7 @@ export default function StorySection() {
 
             {/* CTA */}
             <Link
-              href="/collections"
+              href="/categories"
               className="inline-flex items-center gap-2 text-[11px] font-sans font-semibold uppercase tracking-widest text-secondary border-b-2 border-primary pb-0.5 hover:text-primary transition-colors"
             >
               Explore Collections

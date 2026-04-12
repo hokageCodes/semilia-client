@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Plus, Trash2, Loader2, MapPin, CheckCircle, AlertCircle } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Loader2, MapPin } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useStoreAuth } from "../../../../lib/StoreAuthContext";
 import { fetchProfile, updateProfile, type Address } from "../../../../lib/api/users";
+import { toastSuccess, toastError } from "../../../../lib/toast";
 
 const BLANK: Omit<Address, "_id"> = {
   street: "", city: "", state: "", country: "Nigeria", zipCode: "", type: "shipping",
@@ -23,7 +24,6 @@ export default function AddressesPage() {
 
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<Omit<Address, "_id">>(BLANK);
-  const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["profile"],
@@ -37,9 +37,9 @@ export default function AddressesPage() {
       queryClient.invalidateQueries({ queryKey: ["profile"] });
       setShowForm(false);
       setForm(BLANK);
-      setFeedback({ type: "success", message: "Addresses updated." });
+      toastSuccess("Address saved.");
     },
-    onError: () => setFeedback({ type: "error", message: "Failed to save. Please try again." }),
+    onError: (err) => toastError(err, "Failed to save address. Please try again."),
   });
 
   if (authLoading || !isLoggedIn) {
@@ -52,13 +52,12 @@ export default function AddressesPage() {
 
   const addresses: Address[] = profile?.addresses ?? [];
 
-  function handleAdd(e: React.FormEvent) {
+  function handleAdd(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     save([...addresses, form]);
   }
 
   function handleDelete(index: number) {
-    setFeedback(null);
     save(addresses.filter((_, i) => i !== index));
   }
 
@@ -74,18 +73,6 @@ export default function AddressesPage() {
           <h1 className="font-serif text-2xl lg:text-3xl text-secondary">Saved Addresses</h1>
         </div>
       </div>
-
-      {/* Feedback */}
-      {feedback && (
-        <div className={`flex items-center gap-2 px-4 py-3 rounded-lg mb-6 text-sm font-sans ${
-          feedback.type === "success"
-            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-            : "bg-red-50 text-red-600 border border-red-200"
-        }`}>
-          {feedback.type === "success" ? <CheckCircle size={15} /> : <AlertCircle size={15} />}
-          {feedback.message}
-        </div>
-      )}
 
       {/* Loading */}
       {isLoading && (
@@ -190,7 +177,7 @@ export default function AddressesPage() {
         </form>
       ) : (
         addresses.length < 5 && (
-          <button onClick={() => { setShowForm(true); setFeedback(null); }}
+          <button onClick={() => setShowForm(true)}
             className="flex items-center gap-2 px-5 py-3 border border-dashed border-secondary/20 rounded-xl text-secondary/50 hover:border-secondary/40 hover:text-secondary transition-colors font-sans text-xs w-full justify-center">
             <Plus size={14} />
             Add New Address {addresses.length > 0 && `(${addresses.length}/5)`}

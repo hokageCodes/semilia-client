@@ -3,9 +3,10 @@ import { useState, useMemo } from "react";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { Heart } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { fetchCollectionById } from "../../../../lib/api/collections";
 import { fetchProducts, type Product } from "../../../../lib/api/products";
+// Wishlist removed
 
 const MAIN_CATS = ["Women", "Men", "Kids", "Accessories"] as const;
 type MainCat = typeof MAIN_CATS[number];
@@ -65,7 +66,7 @@ export default function CollectionDetailPage() {
       <div className="flex items-center gap-2 mb-8">
         <Link href="/" className="text-[10px] font-sans uppercase tracking-widest text-secondary/40 hover:text-primary transition-colors">Home</Link>
         <span className="text-secondary/20 text-[10px]">/</span>
-        <Link href="/collections" className="text-[10px] font-sans uppercase tracking-widest text-secondary/40 hover:text-primary transition-colors">Categories</Link>
+        <Link href="/categories" className="text-[10px] font-sans uppercase tracking-widest text-secondary/40 hover:text-primary transition-colors">Categories</Link>
         <span className="text-secondary/20 text-[10px]">/</span>
         <span className="text-[10px] font-sans uppercase tracking-widest text-secondary">
           {collection?.name ?? "..."}
@@ -144,8 +145,8 @@ export default function CollectionDetailPage() {
       {!isLoading && displayed.length === 0 && (
         <div className="py-20 text-center">
           <p className="font-sans text-sm text-secondary/40">No pieces found in this collection yet.</p>
-          <Link href="/collections" className="mt-4 inline-block font-sans text-[11px] uppercase tracking-widest text-primary border-b border-primary/40 pb-0.5">
-            Browse All Collections
+          <Link href="/categories" className="mt-4 inline-block font-sans text-[11px] uppercase tracking-widest text-primary border-b border-primary/40 pb-0.5">
+            Browse All Categories
           </Link>
         </div>
       )}
@@ -164,7 +165,7 @@ export default function CollectionDetailPage() {
 }
 
 function CollectionProductCard({ product }: { product: Product }) {
-  const [liked, setLiked] = useState(false);
+  // Wishlist removed
   const image = product.mainImage ?? product.images?.[0]?.url;
 
   const originalPrice = product.originalPrice ?? 0;
@@ -194,20 +195,7 @@ function CollectionProductCard({ product }: { product: Product }) {
           </span>
         )}
 
-        {/* Sold out badge */}
-        {product.countInStock === 0 && (
-          <span className="absolute top-3 left-3 text-[9px] font-sans font-bold uppercase tracking-widest bg-secondary text-white px-2 py-1 z-10">
-            Sold Out
-          </span>
-        )}
-
-        {/* Wishlist */}
-        <button
-          onClick={(e) => { e.preventDefault(); setLiked((l) => !l); }}
-          className="absolute top-3 right-3 w-8 h-8 bg-white/90 hover:bg-white flex items-center justify-center shadow-sm z-10 transition-colors"
-        >
-          <Heart size={14} className={liked ? "text-primary fill-primary" : "text-secondary"} />
-        </button>
+        {/* Wishlist removed */}
 
         {/* Add to Cart slide-up */}
         <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-10">

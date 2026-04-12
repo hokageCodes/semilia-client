@@ -4,10 +4,11 @@ import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
-import { Heart, SlidersHorizontal, X, ChevronDown } from "lucide-react";
+import { SlidersHorizontal, X, ChevronDown, Loader2 } from "lucide-react";
 import { fetchProducts, type Product } from "../../../lib/api/products";
 import Breadcrumb from "../../../components/store/Breadcrumb";
 import { useCurrency } from "../../../lib/CurrencyContext";
+// Wishlist removed
 
 const CATEGORIES = ["Women", "Men", "Accessories", "Kids"] as const;
 const SORT_OPTIONS = [
@@ -77,7 +78,7 @@ function ProductsContent() {
       <Breadcrumb
         items={[
           { label: "Home", href: "/" },
-          { label: "Collections", href: "/collections" },
+          { label: "Categories", href: "/categories" },
           { label: activeCategory || (urlFeatured ? "Featured" : "All Products") },
         ]}
       />
@@ -221,8 +222,8 @@ function ProductCard({ product }: { product: Product }) {
   if (product.mainImage && images.length === 0) images.push(product.mainImage);
   const hasMultiple = images.length > 1;
 
+  // Wishlist removed
   const [idx, setIdx] = useState(0);
-  const [liked, setLiked] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
@@ -285,14 +286,7 @@ function ProductCard({ product }: { product: Product }) {
           )}
         </div>
 
-        {/* Wishlist */}
-        <button
-          onClick={(e) => { e.preventDefault(); setLiked((l) => !l); }}
-          className="absolute top-3 right-3 w-8 h-8 bg-white/90 hover:bg-white flex items-center justify-center shadow-sm z-10 transition-colors"
-          aria-label="Add to wishlist"
-        >
-          <Heart size={14} className={liked ? "text-primary fill-primary" : "text-secondary"} />
-        </button>
+        {/* Wishlist removed */}
 
         {/* Image dots */}
         {hasMultiple && (

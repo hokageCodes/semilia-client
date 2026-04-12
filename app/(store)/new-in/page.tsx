@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, useRef, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { Heart } from "lucide-react";
 import { fetchProducts, type Product } from "../../../lib/api/products";
 import Breadcrumb from "../../../components/store/Breadcrumb";
 
@@ -18,7 +17,7 @@ function NewInContent() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10">
-      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Collections", href: "/collections" }, { label: "New In" }]} />
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Categories", href: "/categories" }, { label: "New In" }]} />
       <div className="mb-8">
         <p className="text-[10px] font-sans font-semibold uppercase tracking-[0.35em] text-primary mb-1">
           Just Arrived
@@ -78,7 +77,6 @@ function ProductCard({ product }: { product: Product }) {
   if (product.mainImage && images.length === 0) images.push(product.mainImage);
   const hasMultiple = images.length > 1;
   const [idx, setIdx] = useState(0);
-  const [liked, setLiked] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
@@ -128,14 +126,6 @@ function ProductCard({ product }: { product: Product }) {
             New
           </span>
         </div>
-
-        <button
-          onClick={(e) => { e.preventDefault(); setLiked((l) => !l); }}
-          className="absolute top-3 right-3 w-8 h-8 bg-white/90 hover:bg-white flex items-center justify-center shadow-sm z-10 transition-colors"
-          aria-label="Add to wishlist"
-        >
-          <Heart size={14} className={liked ? "text-primary fill-primary" : "text-secondary"} />
-        </button>
 
         {hasMultiple && (
           <div className="absolute bottom-10 inset-x-0 flex justify-center gap-1.5 z-10">

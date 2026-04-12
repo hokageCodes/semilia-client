@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Package, LogOut, User, ArrowRight, MapPin, Heart, Mail } from "lucide-react";
+import { Package, LogOut, User, ArrowRight, MapPin, Mail } from "lucide-react";
 import { useStoreAuth } from "../../../lib/StoreAuthContext";
 
 const NAV_CARDS = [
@@ -12,12 +12,6 @@ const NAV_CARDS = [
     icon: Package,
     label: "My Orders",
     description: "Track and view your order history",
-  },
-  {
-    href: "/account/wishlist",
-    icon: Heart,
-    label: "Saved Items",
-    description: "Products you've hearted",
   },
   {
     href: "/account/addresses",

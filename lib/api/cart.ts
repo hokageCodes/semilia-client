@@ -44,6 +44,8 @@ export interface ShippingAddress {
   address: string;
   city: string;
   state: string;
+  country?: string;
+  zipCode?: string;
 }
 
 /** Create an order from the backend cart */
@@ -77,11 +79,15 @@ export async function initializePayment(
   email: string,
   amount: number,
   orderId: string
-): Promise<{ data: { authorization_url: string; reference: string } }> {
+): Promise<{ authorization_url: string; reference: string }> {
   const res = await axios.post(`${BASE}/api/paystack/initialize`, {
     email,
     amount,
     orderId,
   });
-  return res.data;
+  const body = res.data as { status: boolean; message: string; data: { authorization_url: string; reference: string } | null };
+  if (!body.status || !body.data) {
+    throw new Error(body.message || 'Failed to initialize payment');
+  }
+  return body.data;
 }

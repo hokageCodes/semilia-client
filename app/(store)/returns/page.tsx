@@ -53,7 +53,7 @@ export default function ReturnsPage() {
             <div className="py-12">
               {/* Section number + label */}
               <div className="flex items-center gap-4 mb-8">
-                <span className="font-sans text-[10px] tabular-nums text-primary/50">
+                <span className="font-serif font-black tabular-nums text-primary leading-none" style={{ fontSize: "2rem" }}>
                   0{i + 1}
                 </span>
                 <div className="h-px flex-1 bg-secondary/8" />

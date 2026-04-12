@@ -53,9 +53,9 @@ const defaultState: FormState = {
   slug: "",
   description: "",
   brand: "",
-  price: "",
-  originalPrice: "",
-  countInStock: "",
+  price: "0",
+  originalPrice: "0",
+  countInStock: "0",
   categoryMain: "Women",
   categorySub: "",
   status: "active",
@@ -69,20 +69,20 @@ const defaultState: FormState = {
 
 function productToForm(p: Product): FormState {
   return {
-    name: p.name,
-    slug: p.slug ?? toSlug(p.name),
+    name: p.name ?? "",
+    slug: p.slug ?? toSlug(p.name ?? ""),
     description: p.description ?? "",
     brand: p.brand ?? "",
-    price: String(p.price),
-    originalPrice: p.originalPrice ? String(p.originalPrice) : "",
-    countInStock: String(p.countInStock),
-    categoryMain: p.category.main,
-    categorySub: p.category.sub,
+    price: typeof p.price === "number" ? String(p.price) : "0",
+    originalPrice: typeof p.originalPrice === "number" ? String(p.originalPrice) : "0",
+    countInStock: typeof p.countInStock === "number" ? String(p.countInStock) : "0",
+    categoryMain: p.category?.main ?? "Women",
+    categorySub: p.category?.sub ?? "",
     status: p.status ?? "active",
     isFeatured: p.isFeatured ?? false,
-    tags: (p.tags ?? []).join(", "),
-    images: p.images ?? [],
-    variants: p.variants ?? [],
+    tags: Array.isArray(p.tags) ? p.tags.join(", ") : "",
+    images: Array.isArray(p.images) ? p.images : [],
+    variants: Array.isArray(p.variants) ? p.variants : [],
     metaTitle: p.metaTitle ?? "",
     metaDescription: p.metaDescription ?? "",
   };
@@ -125,26 +125,41 @@ export default function ProductFormPage({ product }: Props) {
   }
 
   function buildPayload(): ProductPayload {
+    // Parse and validate numbers
+    const price = parseFloat(form.price);
+    const originalPrice = form.originalPrice ? parseFloat(form.originalPrice) : undefined;
+    const countInStock = parseInt(form.countInStock);
+
     return {
-      name: form.name,
-      description: form.description || undefined,
-      brand: form.brand || undefined,
-      price: parseFloat(form.price) || 0,
-      originalPrice: form.originalPrice ? parseFloat(form.originalPrice) : undefined,
-      countInStock: parseInt(form.countInStock) || 0,
-      category: { main: form.categoryMain, sub: form.categorySub },
-      status: form.status,
-      isFeatured: form.isFeatured,
-      tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
-      images: form.images,
-      variants: form.variants,
+      name: form.name?.trim() || "Unnamed Product",
+      slug: form.slug || toSlug(form.name || "Unnamed Product"),
+      description: form.description?.trim() || undefined,
+      brand: form.brand?.trim() || undefined,
+      price: isNaN(price) ? 0 : Math.round(price),
+      originalPrice: originalPrice && !isNaN(originalPrice) ? Math.round(originalPrice) : undefined,
+      countInStock: isNaN(countInStock) ? 0 : countInStock,
+      category: {
+        main: form.categoryMain || "Women",
+        sub: form.categorySub?.trim() || "General",
+      },
+      status: form.status || "active",
+      isFeatured: !!form.isFeatured,
+      tags: form.tags ? form.tags.split(",").map((t) => t.trim()).filter(Boolean) : [],
+      images: Array.isArray(form.images) ? form.images : [],
+      mainImage: Array.isArray(form.images) && form.images[0]?.url ? form.images[0].url : "",
+      variants: Array.isArray(form.variants) ? form.variants : [],
+      metaTitle: form.metaTitle?.trim() || undefined,
+      metaDescription: form.metaDescription?.trim() || undefined,
     };
   }
 
   function handlePublish() {
     if (!form.name.trim()) return toast.error("Product name is required");
-    if (!form.price || parseFloat(form.price) <= 0) return toast.error("Price must be positive");
+    const price = parseFloat(form.price);
+    if (isNaN(price) || price <= 0) return toast.error("Price must be a positive number");
     if (!form.categorySub.trim()) return toast.error("Sub-category is required");
+    const countInStock = parseInt(form.countInStock);
+    if (isNaN(countInStock) || countInStock < 0) return toast.error("Stock must be a non-negative integer");
     mutation.mutate(buildPayload());
   }
 
@@ -491,10 +506,10 @@ export default function ProductFormPage({ product }: Props) {
                 <input
                   type="number"
                   min={0}
-                  step="0.01"
+                  step="1"
                   value={form.price}
                   onChange={(e) => set("price", e.target.value)}
-                  placeholder="0.00"
+                  placeholder="0"
                   className={inputCls + " pl-7"}
                 />
               </div>
@@ -506,10 +521,10 @@ export default function ProductFormPage({ product }: Props) {
                 <input
                   type="number"
                   min={0}
-                  step="0.01"
+                  step="1"
                   value={form.originalPrice}
                   onChange={(e) => set("originalPrice", e.target.value)}
-                  placeholder="0.00"
+                  placeholder="0"
                   className={inputCls + " pl-7"}
                 />
               </div>

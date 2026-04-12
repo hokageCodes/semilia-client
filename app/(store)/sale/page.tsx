@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, useRef, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { Heart } from "lucide-react";
 import { fetchProducts, type Product } from "../../../lib/api/products";
 import Breadcrumb from "../../../components/store/Breadcrumb";
 
@@ -13,7 +12,6 @@ function SaleContent() {
     queryFn: () => fetchProducts({ status: "active", limit: 48 }),
   });
 
-  // Filter client-side for items where originalPrice > price (on sale)
   const allProducts = data?.products ?? [];
   const saleProducts = allProducts.filter(
     (p) => p.originalPrice != null && p.originalPrice > 0 && p.originalPrice > p.price
@@ -81,7 +79,6 @@ function SaleProductCard({ product }: { product: Product }) {
   if (product.mainImage && images.length === 0) images.push(product.mainImage);
   const hasMultiple = images.length > 1;
   const [idx, setIdx] = useState(0);
-  const [liked, setLiked] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
@@ -132,14 +129,6 @@ function SaleProductCard({ product }: { product: Product }) {
             -{discount}%
           </span>
         </div>
-
-        <button
-          onClick={(e) => { e.preventDefault(); setLiked((l) => !l); }}
-          className="absolute top-3 right-3 w-8 h-8 bg-white/90 hover:bg-white flex items-center justify-center shadow-sm z-10 transition-colors"
-          aria-label="Add to wishlist"
-        >
-          <Heart size={14} className={liked ? "text-primary fill-primary" : "text-secondary"} />
-        </button>
 
         {hasMultiple && (
           <div className="absolute bottom-10 inset-x-0 flex justify-center gap-1.5 z-10">

@@ -25,13 +25,13 @@ export default function HeroSection() {
         .fu4 { animation: fadeUp 0.9s cubic-bezier(0.77,0,0.175,1) 0.5s  both; }
       `}</style>
 
-      <section className="relative w-full bg-secondary overflow-hidden flex flex-col" style={{ height: "95dvh" }}>
+      <section className="relative w-full bg-white overflow-hidden flex flex-col" style={{ height: "95dvh" }}>
 
         {/* Giant watermark */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
           <span
-            className="font-display font-bold text-white leading-none whitespace-nowrap"
-            style={{ fontSize: "22vw", opacity: 0.03, letterSpacing: "-0.05em" }}
+            className="font-display font-bold text-secondary leading-none whitespace-nowrap"
+            style={{ fontSize: "22vw", opacity: 0.04, letterSpacing: "-0.05em" }}
           >
             SEMILIA
           </span>
@@ -59,7 +59,7 @@ export default function HeroSection() {
 
           {/* Headline */}
           <h1 className="fu2 mb-6 leading-[1.02]">
-            <span className="block font-display text-white" style={{ fontSize: "clamp(3.5rem, 7vw, 7rem)" }}>
+            <span className="block font-display text-secondary" style={{ fontSize: "clamp(3.5rem, 7vw, 7rem)" }}>
               Dressed in
             </span>
             <span
@@ -72,13 +72,13 @@ export default function HeroSection() {
 
           {/* Thin rule + dot */}
           <div className="fu3 flex items-center justify-center gap-2 mb-7">
-            <div className="h-px w-16 bg-white/15" />
+            <div className="h-px w-16 bg-secondary/15" />
             <div className="w-1 h-1 rounded-full bg-primary/60" />
-            <div className="h-px w-16 bg-white/15" />
+            <div className="h-px w-16 bg-secondary/15" />
           </div>
 
           {/* Body copy */}
-          <p className="fu3 text-white/55 font-sans text-sm lg:text-base leading-relaxed mb-10 max-w-md">
+          <p className="fu3 text-secondary/50 font-sans text-sm lg:text-base leading-relaxed mb-10 max-w-md">
             Luxury African fashion crafted for the modern woman and man, with
             each piece rooted in culture.
           </p>
@@ -90,12 +90,12 @@ export default function HeroSection() {
               className="group relative px-8 py-4 bg-primary text-secondary text-[11px] font-bold font-sans uppercase tracking-widest overflow-hidden shadow-gold"
             >
               <span className="relative z-10">Shop Women</span>
-              <span className="absolute inset-0 bg-white/15 -translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+              <span className="absolute inset-0 bg-secondary/10 -translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
             </Link>
 
             <Link
               href="/products?category=Men"
-              className="px-8 py-4 border border-white/25 text-white/75 text-[11px] font-bold font-sans uppercase tracking-widest hover:border-primary hover:text-primary transition-colors"
+              className="px-8 py-4 border border-secondary/20 text-secondary/70 text-[11px] font-bold font-sans uppercase tracking-widest hover:border-primary hover:text-primary transition-colors"
             >
               Shop Men
             </Link>

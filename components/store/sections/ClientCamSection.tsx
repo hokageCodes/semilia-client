@@ -2,26 +2,26 @@ import { Instagram } from "lucide-react";
 
 const SHOTS = [
   {
-    src: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80",
-    handle: "@adaeze.styles",
+    src: "/Client cam1.jpg",
+    handle: "@semilia",
     offset: "lg:mt-0",
     aspect: "aspect-[3/4]",
   },
   {
-    src: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80",
-    handle: "@chisom.wears",
+    src: "/Client cam co-ord set.jpg",
+    handle: "@semilia",
     offset: "lg:mt-16",
     aspect: "aspect-[4/5]",
   },
   {
-    src: "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=600&q=80",
-    handle: "@funmi.lagos",
+    src: "/Client Cam Jolli Dress.jpg",
+    handle: "@semilia",
     offset: "lg:mt-6",
     aspect: "aspect-[3/4]",
   },
   {
-    src: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
-    handle: "@temi.ade",
+    src: "/Client cam Jessi set.JPG",
+    handle: "@semilia",
     offset: "lg:mt-20",
     aspect: "aspect-[3/4]",
   },
@@ -49,7 +49,7 @@ export default function ClientCamSection() {
         <div className="hidden lg:flex items-start gap-4">
           {SHOTS.map((shot) => (
             <div
-              key={shot.handle}
+              key={shot.src}
               className={`flex-1 group relative overflow-hidden rounded-sm bg-muted ${shot.offset}`}
             >
               <div className={`relative ${shot.aspect} w-full overflow-hidden`}>
@@ -78,7 +78,7 @@ export default function ClientCamSection() {
         <div className="grid grid-cols-2 gap-3 lg:hidden">
           {SHOTS.map((shot) => (
             <div
-              key={shot.handle}
+              key={shot.src}
               className="relative aspect-[3/4] overflow-hidden rounded-sm bg-muted group"
             >
               <img

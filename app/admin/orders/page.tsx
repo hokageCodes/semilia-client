@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Eye, Trash2, ChevronLeft, ChevronRight, Loader2, AlertTriangle, Globe } from "lucide-react";
 import { toast } from "react-toastify";
 import { fetchOrders, deleteOrder, type Order } from "../../../lib/api/orders";
+
 import OrderViewDrawer from "../../../components/admin/OrderViewDrawer";
 
 const LIMIT = 15;
@@ -59,8 +60,8 @@ export default function AdminOrdersPage() {
   const totalPages = data?.totalPages ?? 1;
   const total = data?.total ?? 0;
 
-  function shortId(id: string) {
-    return "#" + id.slice(-6).toUpperCase();
+  function shortOrderNumber(orderNumber: string) {
+    return orderNumber;
   }
 
   return (
@@ -149,10 +150,10 @@ export default function AdminOrdersPage() {
                 key={o._id}
                 className="border-b border-border last:border-0 hover:bg-muted/20 transition-colors"
               >
-                {/* Order ID */}
+                {/* Order Number */}
                 <td className="px-5 py-4">
                   <p className="text-sm font-semibold font-sans text-secondary font-mono">
-                    {shortId(o._id)}
+                    {shortOrderNumber(o.orderNumber)}
                   </p>
                   <p className="text-[11px] text-muted-foreground font-sans mt-0.5">
                     {o.items.length} item{o.items.length !== 1 ? "s" : ""}
@@ -306,7 +307,18 @@ export default function AdminOrdersPage() {
       <OrderViewDrawer
         order={viewOrder}
         onClose={() => setViewOrder(null)}
-        onUpdated={() => qc.invalidateQueries({ queryKey: ["admin-orders"] })}
+        onUpdated={(updated: Order) => {
+          setViewOrder(updated);
+          // Patch the order in the cache immediately so the table row reflects the change
+          // without waiting for a full refetch
+          qc.setQueryData(
+            ["admin-orders", page, statusFilter, paymentFilter],
+            (old: any) =>
+              old
+                ? { ...old, orders: old.orders.map((o: Order) => (o._id === updated._id ? updated : o)) }
+                : old
+          );
+        }}
       />
 
       {/* Delete confirmation */}
