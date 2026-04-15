@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Instagram, Twitter, Facebook } from "lucide-react";
+import { Instagram, Facebook, Phone } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 
 const LINKS = {
   Shop: [
@@ -45,15 +46,15 @@ export default function Footer() {
               Luxury African fashion. Dressed in heritage, crafted for today.
             </p>
             <div className="flex items-center gap-4">
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer"
+              <a href="https://www.instagram.com/semilia.tgf?igsh=bTM5bXVpMnl5bWQ2" target="_blank" rel="noopener noreferrer"
                 className="text-white/50 hover:text-primary transition-colors">
                 <Instagram size={18} />
               </a>
-              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer"
+              <a href="https://wa.me/message/Y476VXL22R7WG1" target="_blank" rel="noopener noreferrer"
                 className="text-white/50 hover:text-primary transition-colors">
-                <Twitter size={18} />
+                <Phone size={18} />
               </a>
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer"
+              <a href="https://www.facebook.com/share/1HHeogWe8h/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer"
                 className="text-white/50 hover:text-primary transition-colors">
                 <Facebook size={18} />
               </a>

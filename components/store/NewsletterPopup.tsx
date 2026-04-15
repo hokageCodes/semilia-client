@@ -54,38 +54,37 @@ export default function NewsletterPopup() {
       />
 
       {/* Modal — above backdrop */}
-      <div className="relative z-10 w-full max-w-md">
-        <div className="relative w-full max-w-lg bg-secondary rounded-2xl overflow-hidden shadow-2xl">
+      <div className="relative z-10 w-full max-w-xl">
+        <div className="relative w-full max-w-xl bg-white rounded-2xl overflow-hidden shadow-2xl border border-border">
 
           {/* Close */}
           <button
             onClick={dismiss}
-            className="absolute top-4 right-4 text-white/30 hover:text-white transition-colors z-10"
+            className="absolute top-4 right-4 text-secondary/40 hover:text-secondary transition-colors z-10"
             aria-label="Close"
           >
             <X size={20} />
           </button>
 
+
           <div className="flex flex-col lg:flex-row">
             {/* Image side */}
-            <div className="hidden lg:block w-48 flex-shrink-0 bg-gradient-to-b from-primary/20 to-secondary relative overflow-hidden">
-              <div className="absolute inset-0 bg-[url('/semilia-logo-nobg.png')] bg-center bg-no-repeat bg-contain opacity-10" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-px h-3/4 bg-primary/30" />
-              </div>
+
+            <div className="hidden lg:block w-56 flex-shrink-0 bg-black relative overflow-hidden">
+              <div className="absolute inset-0 bg-[url('/semilia-logo-bg.jpg')] bg-center bg-no-repeat bg-contain opacity-80" />
             </div>
 
             {/* Content */}
-            <div className="flex-1 px-8 py-10">
+            <div className="flex-1 px-8 py-10 flex flex-col justify-center">
               {!done ? (
                 <>
-                  <p className="font-sans text-[10px] font-bold uppercase tracking-[0.35em] text-primary mb-3">
+                  <p className="font-sans text-[10px] font-bold uppercase tracking-[0.35em] text-primary mb-3 text-center lg:text-left">
                     Exclusive Access
                   </p>
-                  <h2 className="font-serif text-2xl lg:text-3xl text-white leading-tight mb-3">
+                  <h2 className="font-serif text-3xl lg:text-4xl text-secondary leading-tight mb-3 text-center lg:text-left">
                     Join the Semilia<br />Inner Circle
                   </h2>
-                  <p className="font-sans text-sm text-white/45 leading-relaxed mb-7">
+                  <p className="font-sans text-base text-secondary/70 leading-relaxed mb-7 text-center lg:text-left">
                     Be first to new arrivals, private sales, and behind-the-scenes moments — straight to your inbox.
                   </p>
 
@@ -96,35 +95,35 @@ export default function NewsletterPopup() {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="your@email.com"
                       required
-                      className="w-full h-11 px-4 rounded-md bg-white/8 border border-white/15 text-sm font-sans text-white placeholder:text-white/30 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/40 transition"
+                      className="w-full h-12 px-4 rounded-md bg-secondary/5 border border-border text-sm font-sans text-secondary placeholder:text-secondary/30 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition"
                     />
                     {error && (
-                      <p className="text-xs text-red-400 font-sans">{error}</p>
+                      <p className="text-xs text-red-500 font-sans">{error}</p>
                     )}
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full flex items-center justify-center gap-2 h-11 bg-primary text-secondary font-sans text-[11px] font-bold uppercase tracking-widest rounded-md hover:bg-primary/90 transition-colors disabled:opacity-60"
+                      className="w-full flex items-center justify-center gap-2 h-12 bg-primary text-white font-sans text-[12px] font-bold uppercase tracking-widest rounded-md hover:bg-primary/90 transition-colors disabled:opacity-60 shadow"
                     >
                       {loading ? (
-                        <Loader2 size={14} className="animate-spin" />
+                        <Loader2 size={16} className="animate-spin" />
                       ) : (
-                        <>Join the List <ArrowRight size={13} /></>
+                        <>Join the List <ArrowRight size={15} /></>
                       )}
                     </button>
                   </form>
 
-                  <p className="font-sans text-[10px] text-white/20 mt-4 text-center">
+                  <p className="font-sans text-[10px] text-secondary/30 mt-4 text-center">
                     No spam. Unsubscribe anytime.
                   </p>
                 </>
               ) : (
                 <div className="flex flex-col items-center justify-center py-6 text-center">
-                  <div className="w-12 h-12 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center mb-4">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
                     <span className="text-primary text-xl">✓</span>
                   </div>
-                  <h2 className="font-serif text-2xl text-white mb-2">You're in.</h2>
-                  <p className="font-sans text-sm text-white/45">
+                  <h2 className="font-serif text-2xl text-secondary mb-2">You're in.</h2>
+                  <p className="font-sans text-base text-secondary/60">
                     Check your inbox for a welcome from Semilia.
                   </p>
                 </div>
