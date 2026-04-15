@@ -69,6 +69,8 @@ export default function ProductViewDrawer({ product, onClose }: Props) {
                 <Image
                   src={product.mainImage ?? product.images[0]?.url}
                   alt={product.name}
+                  width={400}
+                  height={300}
                   className="w-full h-full object-cover"
                 />
               </div>

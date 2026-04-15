@@ -14,6 +14,32 @@ import {
   Layers,
   BookOpen,
 } from "lucide-react";
+import { useStoreAuth } from "../../lib/StoreAuthContext";
+
+function UserProfileSection({ onLogout }: { onLogout: () => void }) {
+  const { user } = useStoreAuth();
+  const initial = user?.name?.[0]?.toUpperCase() || "A";
+  return (
+    <div className="px-4 py-5 border-t border-border">
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-md bg-muted flex items-center justify-center flex-shrink-0">
+          <span className="text-sm font-heading font-bold text-secondary-light">{initial}</span>
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-sans font-semibold text-secondary truncate">{user?.name || "Admin"}</p>
+          <p className="text-[10px] font-sans text-muted-foreground tracking-widest uppercase truncate">{user?.role || "Director"}</p>
+        </div>
+        <button
+          onClick={onLogout}
+          className="text-muted-foreground hover:text-destructive transition-colors duration-200 flex-shrink-0"
+          title="Logout"
+        >
+          <LogOut size={16} />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 const navItems = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
@@ -22,7 +48,6 @@ const navItems = [
   { label: "Logbook", href: "/admin/logbook", icon: BookOpen },
   { label: "Orders", href: "/admin/orders", icon: ClipboardList },
   { label: "Customers", href: "/admin/customers", icon: Users },
-  { label: "Analytics", href: "/admin/analytics", icon: BarChart2 },
   { label: "Newsletter", href: "/admin/newsletter", icon: Mail },
 ];
 
@@ -86,53 +111,12 @@ export default function AdminSidebar() {
           );
         })}
 
-        {/* Divider */}
-        <div className="pt-4 pb-2">
-          <div className="h-px bg-border" />
-        </div>
-
-        <Link
-          href="/admin/settings"
-          className={`
-            flex items-center gap-3 px-4 py-3 rounded-md text-sm font-sans font-medium
-            transition-all duration-200 group relative
-            ${pathname && pathname.startsWith("/admin/settings")
-              ? "bg-primary/10 text-primary border-l-[3px] border-primary pl-[13px]"
-              : "text-secondary-light hover:bg-muted hover:text-secondary border-l-[3px] border-transparent pl-[13px]"
-            }
-          `}
-        >
-          <Settings
-            size={18}
-            className={`flex-shrink-0 transition-colors duration-200 ${
-              pathname && pathname.startsWith("/admin/settings")
-                ? "text-primary"
-                : "text-muted-foreground group-hover:text-secondary"
-            }`}
-          />
-          Settings
-        </Link>
+        {/* Divider removed, Settings link removed */}
       </nav>
 
       {/* User profile + logout */}
-      <div className="px-4 py-5 border-t border-border">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-md bg-muted flex items-center justify-center flex-shrink-0">
-            <span className="text-sm font-heading font-bold text-secondary-light">A</span>
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-sans font-semibold text-secondary truncate">Admin</p>
-            <p className="text-[10px] font-sans text-muted-foreground tracking-widest uppercase truncate">Director</p>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="text-muted-foreground hover:text-destructive transition-colors duration-200 flex-shrink-0"
-            title="Logout"
-          >
-            <LogOut size={16} />
-          </button>
-        </div>
-      </div>
+      <UserProfileSection onLogout={handleLogout} />
+
     </aside>
   );
 }
