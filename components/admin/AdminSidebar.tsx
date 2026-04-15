@@ -61,7 +61,7 @@ export default function AdminSidebar() {
       {/* Nav */}
       <nav className="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
         {navItems.map(({ label, href, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(href + "/");
+          const active = pathname === href || (pathname && pathname.startsWith(href + "/"));
           return (
             <Link
               key={href}
@@ -96,7 +96,7 @@ export default function AdminSidebar() {
           className={`
             flex items-center gap-3 px-4 py-3 rounded-md text-sm font-sans font-medium
             transition-all duration-200 group relative
-            ${pathname.startsWith("/admin/settings")
+            ${pathname && pathname.startsWith("/admin/settings")
               ? "bg-primary/10 text-primary border-l-[3px] border-primary pl-[13px]"
               : "text-secondary-light hover:bg-muted hover:text-secondary border-l-[3px] border-transparent pl-[13px]"
             }
@@ -105,7 +105,7 @@ export default function AdminSidebar() {
           <Settings
             size={18}
             className={`flex-shrink-0 transition-colors duration-200 ${
-              pathname.startsWith("/admin/settings")
+              pathname && pathname.startsWith("/admin/settings")
                 ? "text-primary"
                 : "text-muted-foreground group-hover:text-secondary"
             }`}

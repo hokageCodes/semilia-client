@@ -12,7 +12,7 @@ import { toast } from "react-toastify";
 function VerifyEmailForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const email = searchParams.get("email") ?? "";
+  const email = searchParams?.get("email") ?? "";
   const { setSession } = useStoreAuth();
 
   const [code, setCode] = useState(["", "", "", "", "", ""]);

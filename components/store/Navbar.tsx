@@ -286,7 +286,6 @@ export default function Navbar() {
                     <span className="sr-only">Logout</span>
                     Logout
                   </button>
-                  </button>
                 </div>
               ) : (
                 <Link href="/user-login" onClick={() => setMenuOpen(false)} className="font-sans text-[10px] uppercase tracking-widest text-primary hover:text-primary/70 transition-colors">

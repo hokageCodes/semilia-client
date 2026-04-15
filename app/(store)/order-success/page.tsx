@@ -12,11 +12,11 @@ import { ReceiptModal } from "../../../components/receipt/ReceiptModal";
 // ── Main success content ───────────────────────────────────────────────────────
 function OrderSuccessContent() {
   const searchParams = useSearchParams();
-  const reference = searchParams.get("reference") ?? searchParams.get("trxref");
-  const isInternational = searchParams.get("type") === "international";
-  const urlOrderId = searchParams.get("orderId");
+  const reference = searchParams?.get("reference") ?? searchParams?.get("trxref");
+  const isInternational = searchParams?.get("type") === "international";
+  const urlOrderId = searchParams?.get("orderId");
   // guest email is passed in the URL for international guest orders so they can track
-  const guestEmailParam = searchParams.get("email");
+  const guestEmailParam = searchParams?.get("email");
 
   const { clearCart } = useCart();
   const [order, setOrder] = useState<Order | null>(null);

@@ -29,8 +29,8 @@ function sortProducts(products: Product[], sort: string) {
 
 function ProductsContent() {
   const searchParams = useSearchParams();
-  const urlCategory = searchParams.get("category") ?? "";
-  const urlFeatured = searchParams.get("featured") ?? "";
+  const urlCategory = searchParams?.get("category") ?? "";
+  const urlFeatured = searchParams?.get("featured") ?? "";
 
   const [activeCategory, setActiveCategory] = useState(urlCategory);
   const [sort, setSort] = useState("newest");

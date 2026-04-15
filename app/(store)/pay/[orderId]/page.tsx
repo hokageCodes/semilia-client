@@ -9,7 +9,8 @@ import { useCurrency } from "../../../../lib/CurrencyContext";
 import { toastError } from "../../../../lib/toast";
 
 export default function PayOrderPage() {
-  const { orderId } = useParams<{ orderId: string }>();
+  const params = useParams<{ orderId: string }>();
+  const orderId = params?.orderId;
   const router = useRouter();
   const { formatPrice } = useCurrency();
   const { clearCart } = useCart();

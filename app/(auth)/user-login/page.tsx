@@ -34,7 +34,7 @@ function LoginForm() {
       try {
         await login(values.email, values.password);
         toast.success("Welcome back!");
-        const redirect = searchParams.get("redirect") || "/account";
+        const redirect = searchParams?.get("redirect") || "/account";
         router.push(redirect);
       } catch (err: any) {
         const message: string = err?.message ?? "Something went wrong. Please try again.";

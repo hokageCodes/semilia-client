@@ -63,7 +63,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <head />
+      <head>
+        {/* Preconnect to image CDN and other critical origins */}
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="" />
+      </head>
       <body>
         <QueryProvider>
           <CurrencyProvider>

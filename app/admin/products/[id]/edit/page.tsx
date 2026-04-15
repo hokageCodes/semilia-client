@@ -6,11 +6,12 @@ import { fetchProductById } from "../../../../../lib/api/products";
 import ProductFormPage from "../../../../../components/admin/ProductFormPage";
 
 export default function EditProductPage() {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
 
   const { data: product, isLoading, isError } = useQuery({
     queryKey: ["product", id],
-    queryFn: () => fetchProductById(id),
+    queryFn: () => id ? fetchProductById(id) : Promise.reject("No id"),
     enabled: !!id,
   });
 

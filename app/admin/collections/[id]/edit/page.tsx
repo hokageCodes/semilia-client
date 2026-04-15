@@ -6,11 +6,12 @@ import { fetchCollectionById } from "../../../../../lib/api/collections";
 import CollectionFormPage from "../../../../../components/admin/CollectionFormPage";
 
 export default function EditCollectionPage() {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
 
   const { data: collection, isLoading, isError } = useQuery({
     queryKey: ["collection", id],
-    queryFn: () => fetchCollectionById(id),
+    queryFn: () => id ? fetchCollectionById(id) : Promise.reject("No id"),
     enabled: !!id,
   });
 

@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, Upload, X } from "lucide-react";
-import { ArrowLeft, Loader2, Upload, X } from "lucide-react";
 import Image from "next/image";
 import { toast } from "react-toastify";
 import Link from "next/link";

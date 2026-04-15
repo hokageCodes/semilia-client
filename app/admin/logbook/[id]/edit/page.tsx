@@ -6,11 +6,12 @@ import { fetchEntryById } from "../../../../../lib/api/logbook";
 import LogbookFormPage from "../../../../../components/admin/LogbookFormPage";
 
 export default function EditLogbookEntryPage() {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
 
   const { data: entry, isLoading, isError } = useQuery({
     queryKey: ["logbook-entry", id],
-    queryFn: () => fetchEntryById(id),
+    queryFn: () => id ? fetchEntryById(id) : Promise.reject("No id"),
     enabled: !!id,
   });
 

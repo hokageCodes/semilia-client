@@ -79,7 +79,7 @@ export default function ProfilePage() {
   }
 
   async function handleDeleteAccount() {
-    if (deleteConfirmEmail.trim().toLowerCase() !== user.email.toLowerCase()) return;
+    if (!user || deleteConfirmEmail.trim().toLowerCase() !== user.email.toLowerCase()) return;
     setDeleting(true);
     try {
       await deleteAccount();
