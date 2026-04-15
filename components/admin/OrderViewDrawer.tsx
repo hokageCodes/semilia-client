@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { X, Loader2, MapPin, Package, Globe, Truck, Hash } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
+import Image from "next/image";
 import { toast } from "react-toastify";
 import { updateOrderStatus, type Order } from "../../lib/api/orders";
 
@@ -205,7 +206,7 @@ export default function OrderViewDrawer({ order, onClose, onUpdated }: Props) {
                 <div key={i} className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-md overflow-hidden bg-muted border border-border flex-shrink-0">
                     {item.productSnapshot?.mainImage ? (
-                      <img src={item.productSnapshot.mainImage} alt="" className="w-full h-full object-cover" />
+                      <Image src={item.productSnapshot.mainImage} alt="" fill className="object-cover" sizes="48px" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <Package size={16} className="text-muted-foreground/40" />

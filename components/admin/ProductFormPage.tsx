@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Plus, Trash2, Upload, Loader2, X, GripVertical } from "lucide-react";
+import Image from "next/image";
 import { toast } from "react-toastify";
 import Link from "next/link";
 import {
@@ -636,7 +637,7 @@ export default function ProductFormPage({ product }: Props) {
             <div className="grid grid-cols-4 gap-2 mt-3">
               {form.images.map((img, i) => (
                 <div key={i} className="relative group aspect-square rounded-md overflow-hidden border border-border bg-muted">
-                  <img src={img.url} alt="" className="w-full h-full object-cover" />
+                  <Image src={img.url} alt="" fill className="object-cover" sizes="96px" />
                   <button
                     type="button"
                     onClick={() => removeImage(i)}

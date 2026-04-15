@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { X, Plus, Trash2, Upload, Loader2 } from "lucide-react";
+import Image from "next/image";
 import { toast } from "react-toastify";
 import {
   createProduct,
@@ -355,7 +356,7 @@ export default function ProductFormModal({ open, onClose, product }: Props) {
             <div className="flex flex-wrap gap-3">
               {(form.images ?? []).map((img, i) => (
                 <div key={i} className="relative group w-20 h-20 rounded-md overflow-hidden border border-border">
-                  <img src={img.url} alt="" className="w-full h-full object-cover" />
+                  <Image src={img.url} alt="" fill className="object-cover" sizes="80px" />
                   <button
                     type="button"
                     onClick={() => removeImage(i)}

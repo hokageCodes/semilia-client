@@ -283,7 +283,9 @@ export default function Navbar() {
                     Account
                   </Link>
                   <button onClick={() => { logout(); setMenuOpen(false); }} className="font-sans text-[10px] uppercase tracking-widest text-secondary/30 hover:text-red-500 transition-colors">
+                    <span className="sr-only">Logout</span>
                     Logout
+                  </button>
                   </button>
                 </div>
               ) : (

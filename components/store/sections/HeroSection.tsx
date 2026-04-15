@@ -28,10 +28,11 @@ export default function HeroSection() {
       <section className="relative w-full bg-white overflow-hidden flex flex-col" style={{ height: "95dvh" }}>
 
         {/* Giant watermark */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden" style={{ minHeight: '180px' }}>
           <span
             className="font-display font-bold text-secondary leading-none whitespace-nowrap"
-            style={{ fontSize: "22vw", opacity: 0.04, letterSpacing: "-0.05em" }}
+            style={{ fontSize: "22vw", opacity: 0.04, letterSpacing: "-0.05em", minHeight: '120px', display: 'inline-block' }}
+            aria-hidden="true"
           >
             SEMILIA
           </span>
@@ -46,7 +47,7 @@ export default function HeroSection() {
         <div className="absolute bottom-6 right-6 w-12 h-12 border-b-[1.5px] border-r-[1.5px] border-primary/70" />
 
         {/* ── CENTERED CONTENT ────────────────────── */}
-        <div className="relative z-10 flex flex-col items-center justify-center text-center px-2 lg:px-28 py-20" style={{ height: "92vh" }}>
+        <div className="relative z-10 flex flex-col items-center justify-center text-center px-2 lg:px-28 py-20" style={{ minHeight: "420px", height: "92vh" }}>
 
           {/* Eyebrow */}
           <div className="fu1 flex items-center justify-center gap-3 mb-8">

@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, Upload, X } from "lucide-react";
+import { ArrowLeft, Loader2, Upload, X } from "lucide-react";
+import Image from "next/image";
 import { toast } from "react-toastify";
 import Link from "next/link";
 import {
@@ -116,7 +118,7 @@ export default function LogbookFormPage({ entry }: { entry?: LogbookEntry }) {
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
             {form.image ? (
               <div className="relative rounded-lg overflow-hidden border border-border h-56 bg-muted group">
-                <img src={form.image} alt="Preview" className="w-full h-full object-cover" />
+                <Image src={form.image} alt="Preview" fill className="object-cover" sizes="(max-width: 768px) 100vw, 224px" />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
                   <button
                     type="button"

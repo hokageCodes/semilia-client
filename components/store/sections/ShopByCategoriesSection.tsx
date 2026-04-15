@@ -51,7 +51,7 @@ export default function ShopByCategoriesSection() {
       <div className="max-w-7xl mx-auto">
 
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between mb-10">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between mb-10 min-h-[80px]">
           <div>
             <p className="text-[10px] font-sans font-semibold uppercase tracking-[0.35em] text-primary mb-2">
               Browse

@@ -152,6 +152,7 @@ function ProductCard({ product }: { product: Product }) {
                   onClick={(e) => { e.preventDefault(); setIdx(i); }}
                   className="w-2.5 h-2.5 rounded-full transition-all duration-200"
                   style={{ background: i === idx ? "#C8B560" : "rgba(255,255,255,0.55)" }}
+                  aria-label={`Go to image ${i + 1}`}
                 />
               ))}
             </div>

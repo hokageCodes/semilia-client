@@ -1,6 +1,7 @@
 "use client";
 import { X, Pencil, Tag, Package, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import type { Product } from "../../lib/api/products";
 
 const STATUS_STYLES: Record<string, string> = {
@@ -65,7 +66,7 @@ export default function ProductViewDrawer({ product, onClose }: Props) {
             <div>
               {/* Main image */}
               <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-muted border border-border mb-3">
-                <img
+                <Image
                   src={product.mainImage ?? product.images[0]?.url}
                   alt={product.name}
                   className="w-full h-full object-cover"
@@ -76,7 +77,7 @@ export default function ProductViewDrawer({ product, onClose }: Props) {
                 <div className="flex gap-2 flex-wrap">
                   {product.images.map((img, i) => (
                     <div key={i} className="w-14 h-14 rounded-md overflow-hidden border border-border bg-muted flex-shrink-0">
-                      <img src={img.url} alt="" className="w-full h-full object-cover" />
+                      <Image src={img.url} alt="" fill className="object-cover" sizes="56px" />
                     </div>
                   ))}
                 </div>

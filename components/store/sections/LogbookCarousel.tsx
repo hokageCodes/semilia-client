@@ -42,6 +42,7 @@ export default function LogbookCarousel({ entries }: { entries: LogbookEntry[] }
             className={`group flex items-center gap-4 py-4 text-left transition-all duration-200 ${
               i === current ? "opacity-100" : "opacity-40 hover:opacity-70"
             }`}
+            aria-label={`Show entry: ${entry.caption}`}
           >
             {/* Thumbnail */}
             <div className={`w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden border transition-all duration-200 ${

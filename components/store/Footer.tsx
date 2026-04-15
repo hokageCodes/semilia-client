@@ -47,15 +47,15 @@ export default function Footer() {
             </p>
             <div className="flex items-center gap-4">
               <a href="https://www.instagram.com/semilia.tgf?igsh=bTM5bXVpMnl5bWQ2" target="_blank" rel="noopener noreferrer"
-                className="text-white/50 hover:text-primary transition-colors">
+                className="text-white/50 hover:text-primary transition-colors" aria-label="Instagram">
                 <Instagram size={18} />
               </a>
               <a href="https://wa.me/message/Y476VXL22R7WG1" target="_blank" rel="noopener noreferrer"
-                className="text-white/50 hover:text-primary transition-colors">
+                className="text-white/50 hover:text-primary transition-colors" aria-label="WhatsApp">
                 <Phone size={18} />
               </a>
               <a href="https://www.facebook.com/share/1HHeogWe8h/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer"
-                className="text-white/50 hover:text-primary transition-colors">
+                className="text-white/50 hover:text-primary transition-colors" aria-label="Facebook">
                 <Facebook size={18} />
               </a>
             </div>
