@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Instagram, Facebook, Phone } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
+// Removed FaWhatsapp, using Phone from lucide-react
 
 const LINKS = {
   Shop: [
