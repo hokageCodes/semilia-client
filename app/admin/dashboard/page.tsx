@@ -4,6 +4,9 @@ import { useRouter } from "next/navigation";
 import { fetchOrders } from "../../../lib/api/orders";
 import { fetchProducts } from "../../../lib/api/products";
 import { fetchCustomers } from "../../../lib/api/customers";
+import type { Order } from "../../../lib/api/orders";
+import type { Product } from "../../../lib/api/products";
+import type { Customer } from "../../../lib/api/customers";
 
 function formatCurrency(amount: number) {
   return amount.toLocaleString("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 });
@@ -12,9 +15,9 @@ function formatCurrency(amount: number) {
 export default function AdminDashboardPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
-  const [orders, setOrders] = useState([]);
-  const [products, setProducts] = useState([]);
-  const [customers, setCustomers] = useState([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const [metrics, setMetrics] = useState({
     totalSales: 0,
     totalOrders: 0,
