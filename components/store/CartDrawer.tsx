@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { X, ShoppingBag, Trash2, Plus, Minus } from "lucide-react";
-import Image from "next/image";
 import { useCart } from "../../lib/CartContext";
 import { useCurrency } from "../../lib/CurrencyContext";
 
@@ -72,7 +71,6 @@ export default function CartDrawer() {
               <button
                 onClick={closeCart}
                 className="mt-2 font-sans text-[10px] uppercase tracking-widest text-primary border-b border-primary/40 pb-0.5 hover:border-primary transition-colors"
-                aria-label="Continue shopping"
               >
                 Continue Shopping
               </button>
@@ -88,13 +86,10 @@ export default function CartDrawer() {
                     {/* Thumbnail */}
                     <div className="w-16 h-20 flex-shrink-0 bg-muted rounded-sm overflow-hidden">
                       {item.image ? (
-                        <Image
+                        <img
                           src={item.image}
                           alt={item.name}
-                          fill
-                          className="object-cover object-center"
-                          sizes="64px"
-                          priority={false}
+                          className="w-full h-full object-cover object-center"
                         />
                       ) : (
                         <div className="w-full h-full bg-muted flex items-center justify-center">
@@ -121,7 +116,6 @@ export default function CartDrawer() {
                           <button
                             onClick={() => updateQty(item.id, item.qty - 1, item.selectedOptions)}
                             className="w-7 h-7 flex items-center justify-center text-secondary/40 hover:text-secondary transition-colors"
-                            aria-label="Decrease quantity"
                           >
                             <Minus size={11} />
                           </button>
@@ -131,7 +125,6 @@ export default function CartDrawer() {
                           <button
                             onClick={() => updateQty(item.id, item.qty + 1, item.selectedOptions)}
                             className="w-7 h-7 flex items-center justify-center text-secondary/40 hover:text-secondary transition-colors"
-                            aria-label="Increase quantity"
                           >
                             <Plus size={11} />
                           </button>
@@ -141,7 +134,7 @@ export default function CartDrawer() {
                           className="text-secondary/25 hover:text-red-500 transition-colors"
                           aria-label="Remove item"
                         >
-                          <Trash2 size={14} />
+                          <Trash2 size={13} />
                         </button>
                       </div>
                     </div>
@@ -185,7 +178,6 @@ export default function CartDrawer() {
             <button
               onClick={closeCart}
               className="w-full text-center font-sans text-[10px] uppercase tracking-widest text-secondary/30 hover:text-secondary/60 transition-colors py-1"
-              aria-label="Continue shopping"
             >
               Continue Shopping
             </button>

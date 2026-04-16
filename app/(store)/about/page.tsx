@@ -52,7 +52,6 @@ export default function AboutPage() {
         </div>
         <div className="flex flex-col justify-center text-center items-center w-full max-w-2xl">
           <h2 className="font-serif text-2xl md:text-3xl text-secondary mb-2">Meet the Founder</h2>
-          <h3 className="font-sans text-primary text-base md:text-lg uppercase tracking-widest mb-4 font-semibold">Tailorgirl</h3>
           <blockquote className="relative font-serif text-lg md:text-xl text-secondary/90 leading-relaxed pl-8 pr-4 py-6 border-l-4 border-primary/60 bg-primary/5 rounded-md shadow-sm">
             <span className="absolute left-2 top-2 text-3xl text-primary/40 select-none">“</span>
             I believe that African fashion should be in every household and for us to do that we, Africans need to create a structure around it and embrace our own fully. The first step is to create beautiful fashion that reflects us boldly before we even speak
