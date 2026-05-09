@@ -10,6 +10,7 @@ import {
 } from "react";
 import axios from "axios";
 import { loginRequest, type AuthUser } from "./api/storeAuth";
+import { devBearerHeaders } from "./api/devBearer";
 
 export interface StoreUser {
   id: string;
@@ -20,13 +21,14 @@ export interface StoreUser {
 
 interface StoreAuthContextValue {
   user: StoreUser | null;
+  /** Present in development when JWT is returned in JSON; production uses httpOnly cookie only. */
   token: string | null;
   isLoggedIn: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   updateUser: (changes: Partial<StoreUser>) => void;
-  setSession: (token: string, user: StoreUser) => void;
+  setSession: (user: StoreUser, tokenFromBody?: string | null) => void;
 }
 
 const StoreAuthContext = createContext<StoreAuthContextValue | null>(null);
@@ -47,21 +49,24 @@ export function StoreAuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function hydrate() {
       try {
-        const storedToken = localStorage.getItem(TOKEN_KEY);
-        const storedUser = localStorage.getItem(USER_KEY);
-        if (!storedToken || !storedUser) return;
-
-        // Validate token against the server — auto-logout if user was deleted
-        await axios.get(`${BASE}/api/auth/me`, {
-          headers: { Authorization: `Bearer ${storedToken}` },
+        const { data } = await axios.get(`${BASE}/api/auth/me`, {
+          headers: devBearerHeaders("store_token"),
         });
-
-        setToken(storedToken);
-        setUser(JSON.parse(storedUser));
+        const u = data.user;
+        const normalized = normalizeUser(u);
+        setUser(normalized);
+        localStorage.setItem(USER_KEY, JSON.stringify(normalized));
+        if (process.env.NODE_ENV !== "production") {
+          const t = localStorage.getItem(TOKEN_KEY);
+          setToken(t);
+        } else {
+          setToken(null);
+        }
       } catch {
-        // Token invalid or user deleted — clear session silently
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
+        setUser(null);
+        setToken(null);
       } finally {
         setIsLoading(false);
       }
@@ -72,13 +77,23 @@ export function StoreAuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (email: string, password: string) => {
     const data = await loginRequest(email, password);
     const normalized = normalizeUser(data.user);
-    localStorage.setItem(TOKEN_KEY, data.token);
+    if (process.env.NODE_ENV !== "production" && data.token) {
+      localStorage.setItem(TOKEN_KEY, data.token);
+      setToken(data.token);
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+      setToken(null);
+    }
     localStorage.setItem(USER_KEY, JSON.stringify(normalized));
-    setToken(data.token);
     setUser(normalized);
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    try {
+      await axios.post(`${BASE}/api/auth/logout`);
+    } catch {
+      /* still clear client state */
+    }
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     setToken(null);
@@ -94,16 +109,30 @@ export function StoreAuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const setSession = useCallback((token: string, user: StoreUser) => {
-    localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
-    setToken(token);
-    setUser(user);
+  const setSession = useCallback((nextUser: StoreUser, tokenFromBody?: string | null) => {
+    if (process.env.NODE_ENV !== "production" && tokenFromBody) {
+      localStorage.setItem(TOKEN_KEY, tokenFromBody);
+      setToken(tokenFromBody);
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+      setToken(null);
+    }
+    localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
+    setUser(nextUser);
   }, []);
 
   return (
     <StoreAuthContext.Provider
-      value={{ user, token, isLoggedIn: !!user, isLoading, login, logout, updateUser, setSession }}
+      value={{
+        user,
+        token,
+        isLoggedIn: !!user,
+        isLoading,
+        login,
+        logout,
+        updateUser,
+        setSession,
+      }}
     >
       {children}
     </StoreAuthContext.Provider>

@@ -1,10 +1,10 @@
 import axios from "axios";
+import { devBearerHeaders } from "./devBearer";
 
 const BASE = `${process.env.NEXT_PUBLIC_API_URL}/api/logbook`;
 
 function authHeaders() {
-  const token = localStorage.getItem("admin_token");
-  return { Authorization: `Bearer ${token}` };
+  return devBearerHeaders("admin_token");
 }
 
 export interface LogbookEntry {

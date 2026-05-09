@@ -3,7 +3,16 @@ import { useRef, useState } from "react";
 import { Download, FileImage, FileText, X, Loader2 } from "lucide-react";
 import type { Order } from "../../lib/api/orders";
 
-// ── Receipt document (all inline styles — safe to innerHTML/html2canvas) ──────
+/** Defensive escape for strings embedded in generated HTML (order numbers, etc.). */
+function escapeHtml(s: string) {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// ── Receipt document (all inline styles — JSX text nodes; innerHTML clone is app-generated only) ──────
 export function ReceiptDocument({ order, reference }: { order: Order; reference?: string | null }) {
   const date = order.createdAt
     ? new Date(order.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
@@ -311,15 +320,16 @@ export function ReceiptModal({
   const receiptRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState<"pdf" | "image" | null>(null);
 
-  // ── PDF: serialize innerHTML into a self-contained HTML blob ──────────────
+  // ── PDF: serialize innerHTML into a self-contained HTML blob (receipt subtree is React-rendered only; no user HTML) ──────────────
   const handlePDF = () => {
     const content = receiptRef.current?.innerHTML;
     if (!content) return;
+    const safeTitle = escapeHtml(order.orderNumber);
     const html = `<!DOCTYPE html>
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Semilia Receipt — ${order.orderNumber}</title>
+    <title>Semilia Receipt — ${safeTitle}</title>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       body { background: #fff; }

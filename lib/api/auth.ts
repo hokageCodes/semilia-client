@@ -2,12 +2,23 @@ import axios from "axios";
 
 export async function loginAdmin({ email, password }: { email: string; password: string }) {
   try {
-    const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/admin/login`, { email, password });
-    if (res.data?.token) return res.data;
-    throw new Error(res.data?.message || "Invalid credentials");
-  } catch (err: any) {
-    if (err.response) {
-      throw new Error(err.response.data?.message || "Invalid credentials");
+    const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/admin/login`, {
+      email,
+      password,
+    });
+    if (res.status >= 400 || !res.data?.user) {
+      throw new Error(res.data?.message || "Invalid credentials");
+    }
+    return res.data as {
+      status: string;
+      message: string;
+      user: { _id: string; name: string; email: string; role: string };
+      token?: string;
+    };
+  } catch (err: unknown) {
+    if (err && typeof err === "object" && "response" in err) {
+      const r = err as { response?: { data?: { message?: string } } };
+      throw new Error(r.response?.data?.message || "Invalid credentials");
     }
     throw err;
   }

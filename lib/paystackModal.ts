@@ -64,14 +64,6 @@ export async function openPaystackModal({
     onClose: function () {
       if (onClose) onClose();
     },
-    onLoad: function () {
-      // Log config for debugging
-      if (typeof window !== 'undefined' && window.PaystackPop) {
-        try {
-          console.log('[Paystack Modal Config]', { key, email, amount, reference, metadata });
-        } catch (e) {}
-      }
-    },
   });
   handler.openIframe();
 }

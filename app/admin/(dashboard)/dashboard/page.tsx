@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { fetchOrders } from "../../../../lib/api/orders";
 import { fetchProducts } from "../../../../lib/api/products";
 import { fetchCustomers } from "../../../../lib/api/customers";
@@ -13,7 +12,6 @@ function formatCurrency(amount: number) {
 }
 
 export default function AdminDashboardPage() {
-  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -26,11 +24,6 @@ export default function AdminDashboardPage() {
   });
 
   useEffect(() => {
-    const token = localStorage.getItem("admin_token");
-    if (!token) {
-      router.replace("/admin/login");
-      return;
-    }
     async function loadData() {
       setLoading(true);
       try {
@@ -54,7 +47,7 @@ export default function AdminDashboardPage() {
       setLoading(false);
     }
     loadData();
-  }, [router]);
+  }, []);
 
   return (
     <div className="py-6 px-2 md:px-6 lg:px-8 w-full">

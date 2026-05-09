@@ -9,7 +9,7 @@ import { toast } from "react-toastify";
 import {
   fetchSubscribers,
   deleteSubscriber,
-  getExportUrl,
+  downloadNewsletterExport,
   type Subscriber,
 } from "../../../../lib/api/newsletter";
 
@@ -71,12 +71,18 @@ export default function AdminNewsletterPage() {
     setPage(1);
   }
 
-  function handleExport() {
-    const url = getExportUrl();
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "semilia-subscribers.csv";
-    a.click();
+  async function handleExport() {
+    try {
+      const blob = await downloadNewsletterExport();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "semilia-subscribers.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Export failed");
+    }
   }
 
   return (

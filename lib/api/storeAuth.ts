@@ -12,7 +12,8 @@ export interface AuthUser {
 export interface LoginResponse {
   status: string;
   message: string;
-  token: string;
+  /** Omitted in production (JWT only in httpOnly cookie). */
+  token?: string;
   user: AuthUser;
 }
 

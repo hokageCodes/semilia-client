@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, Mail, Loader2 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useStoreAuth } from "../../../../lib/StoreAuthContext";
-import { checkNewsletterStatus, subscribeNewsletter, unsubscribeNewsletter } from "../../../../lib/api/newsletter";
+import { checkMyNewsletterStatus, subscribeNewsletter, unsubscribeNewsletter } from "../../../../lib/api/newsletter";
 import { toastSuccess, toastError } from "../../../../lib/toast";
 
 export default function NewsletterPage() {
@@ -19,8 +19,8 @@ export default function NewsletterPage() {
   }, [authLoading, isLoggedIn, router]);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["newsletter-status", user?.email],
-    queryFn: () => checkNewsletterStatus(user!.email),
+    queryKey: ["newsletter-status", user?.id],
+    queryFn: () => checkMyNewsletterStatus(),
     enabled: isLoggedIn && !!user?.email,
   });
 
@@ -33,7 +33,7 @@ export default function NewsletterPage() {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["newsletter-status", user?.email] });
+      queryClient.invalidateQueries({ queryKey: ["newsletter-status", user?.id] });
       toastSuccess(data?.subscribed ? "Unsubscribed from newsletter." : "You're on the list!");
     },
     onError: (err) => toastError(err, "Could not update subscription. Please try again."),

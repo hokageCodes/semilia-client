@@ -1,11 +1,11 @@
 import axios from "axios";
+import { devBearerHeaders } from "./devBearer";
 
 const BASE = `${process.env.NEXT_PUBLIC_API_URL}/api/fx-rates`;
 
 function adminAuthHeaders(): Record<string, string> {
   if (typeof window === "undefined") return {};
-  const token = localStorage.getItem("admin_token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return devBearerHeaders("admin_token");
 }
 
 export interface FxRatesResponse {

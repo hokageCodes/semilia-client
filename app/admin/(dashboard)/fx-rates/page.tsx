@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { fetchFxRates, updateFxRates } from "../../../../lib/api/fxRates";
 
 type FxForm = {
@@ -11,7 +10,6 @@ type FxForm = {
 };
 
 export default function AdminFxRatesPage() {
-  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,12 +21,6 @@ export default function AdminFxRatesPage() {
   });
 
   useEffect(() => {
-    const token = localStorage.getItem("admin_token");
-    if (!token) {
-      router.replace("/admin/login");
-      return;
-    }
-
     async function loadRates() {
       try {
         const data = await fetchFxRates();
@@ -46,7 +38,7 @@ export default function AdminFxRatesPage() {
     }
 
     loadRates();
-  }, [router]);
+  }, []);
 
   async function onSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

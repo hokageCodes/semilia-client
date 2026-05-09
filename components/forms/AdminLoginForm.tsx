@@ -3,7 +3,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { LucideLoader2 } from "lucide-react";
 import { loginAdmin } from "../../lib/api/auth"
@@ -17,9 +16,10 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 interface LoginResponse {
-  token: string;
+  token?: string;
   user: {
-    id: string;
+    _id: string;
+    name: string;
     email: string;
     role: string;
   };
@@ -27,7 +27,6 @@ interface LoginResponse {
 }
 
 export default function AdminLoginForm() {
-  const router = useRouter();  
   const {
     register,
     handleSubmit,
@@ -37,9 +36,11 @@ export default function AdminLoginForm() {
   const mutation = useMutation<LoginResponse, Error, FormValues>({
     mutationFn: loginAdmin,
     onSuccess: (data) => {
-      localStorage.setItem("admin_token", data.token);
+      if (process.env.NODE_ENV !== "production" && data.token) {
+        localStorage.setItem("admin_token", data.token);
+      }
       toast.success("Login successful");
-      router.push("/admin/dashboard");
+      window.location.assign("/admin/dashboard");
     },
     onError: (err) => {
       toast.error(err.message || "Login failed");

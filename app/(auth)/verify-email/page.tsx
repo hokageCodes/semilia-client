@@ -50,12 +50,15 @@ function VerifyEmailForm() {
     setSubmitting(true);
     try {
       const data = await verifyEmailRequest(email, fullCode);
-      setSession(data.token, {
-        id: data.user._id,
-        name: data.user.name,
-        email: data.user.email,
-        role: data.user.role,
-      });
+      setSession(
+        {
+          id: data.user._id,
+          name: data.user.name,
+          email: data.user.email,
+          role: data.user.role,
+        },
+        data.token,
+      );
       toast.success("Email verified! Welcome to Semilia.");
       router.replace("/account");
     } catch (err: any) {

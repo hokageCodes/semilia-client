@@ -1,12 +1,12 @@
 import axios from "axios";
 import type { CartItem } from "../CartContext";
+import { devBearerHeaders } from "./devBearer";
 
 const BASE = `${process.env.NEXT_PUBLIC_API_URL}`;
 
 function authHeaders(): Record<string, string> {
   if (typeof window === "undefined") return {};
-  const token = localStorage.getItem("store_token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return devBearerHeaders("store_token");
 }
 
 /** Clear all items from the backend cart */

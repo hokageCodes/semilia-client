@@ -204,7 +204,7 @@ export default function OrderViewDrawer({ order, onClose, onUpdated }: Props) {
             <div className="space-y-3">
               {order.items.map((item, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-md overflow-hidden bg-muted border border-border flex-shrink-0">
+                  <div className="relative w-12 h-12 rounded-md overflow-hidden bg-muted border border-border flex-shrink-0">
                     {item.productSnapshot?.mainImage ? (
                       <Image src={item.productSnapshot.mainImage} alt="" fill className="object-cover" sizes="48px" />
                     ) : (

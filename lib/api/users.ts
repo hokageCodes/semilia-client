@@ -1,10 +1,10 @@
 import axios from "axios";
+import { devBearerHeaders } from "./devBearer";
 
 const BASE = `${process.env.NEXT_PUBLIC_API_URL}/api/users`;
 
 function headers() {
-  const token = localStorage.getItem("store_token");
-  return { Authorization: `Bearer ${token}` };
+  return devBearerHeaders("store_token");
 }
 
 export interface Address {
