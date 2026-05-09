@@ -19,7 +19,7 @@ function SaleContent() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10">
-      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Sale" }]} />
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Categories", href: "/categories" }, { label: "Sale" }]} />
       <div className="mb-8">
         <p className="text-[10px] font-sans font-semibold uppercase tracking-[0.35em] text-primary mb-1">
           Limited Time

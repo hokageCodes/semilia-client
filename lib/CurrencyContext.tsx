@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
+import { fetchFxRates } from "./api/fxRates";
 
-export type CurrencyCode = "NGN" | "USD" | "GBP" | "EUR" | "CAD";
+export type CurrencyCode = "NGN" | "USD" | "GBP" | "CAD";
 
 export interface Currency {
   code: CurrencyCode;
@@ -14,7 +15,6 @@ export const CURRENCIES: Currency[] = [
   { code: "NGN", symbol: "₦", label: "Naira" },
   { code: "USD", symbol: "$", label: "USD" },
   { code: "GBP", symbol: "£", label: "GBP" },
-  { code: "EUR", symbol: "€", label: "EUR" },
   { code: "CAD", symbol: "CA$", label: "CAD" },
 ];
 
@@ -29,21 +29,17 @@ const CurrencyContext = createContext<CurrencyContextType | null>(null);
 
 export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [currency, setCurrencyState] = useState<CurrencyCode>("NGN");
-  const [rates, setRates] = useState<Partial<Record<CurrencyCode, number>>>({ NGN: 1 });
+  // Stored as "how many NGN equals 1 unit of target currency"
+  const [rates, setRates] = useState<Record<Exclude<CurrencyCode, "NGN">, number>>({
+    USD: 1360.05,
+    CAD: 993.71,
+    GBP: 1856.43,
+  });
 
   useEffect(() => {
-    fetch("https://open.er-api.com/v6/latest/NGN")
-      .then((r) => r.json())
+    fetchFxRates()
       .then((data) => {
-        if (data?.rates) {
-          setRates({
-            NGN: 1,
-            USD: data.rates.USD,
-            GBP: data.rates.GBP,
-            EUR: data.rates.EUR,
-            CAD: data.rates.CAD,
-          });
-        }
+        if (data?.rates) setRates(data.rates);
       })
       .catch(() => {}); // silent — stays in NGN if fetch fails
   }, []);
@@ -53,11 +49,11 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   const formatPrice = useCallback(
     (amountNGN: number): string => {
       const cur = CURRENCIES.find((c) => c.code === currency)!;
-      const rate = rates[currency] ?? 1;
-      const converted = amountNGN * rate;
       if (currency === "NGN") {
-        return `${cur.symbol}${Math.round(converted).toLocaleString()}`;
+        return `${cur.symbol}${Math.round(amountNGN).toLocaleString()}`;
       }
+      const ngnPerUnit = rates[currency];
+      const converted = amountNGN / ngnPerUnit;
       return `${cur.symbol}${converted.toLocaleString(undefined, {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,

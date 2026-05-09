@@ -15,40 +15,42 @@ type NavItem =
 
 const NAV_LINKS: NavItem[] = [
   { label: "NEW ARRIVALS", href: "/new-in" },
+  { label: "FEMALE", href: "/products?category=Female" },
+  { label: "MALE", href: "/products?category=Male" },
   {
     label: "DRESSES",
     children: [
-      { label: "ADIRE DRESSES", href: "/products?category=dresses&sub=adire-dresses" },
-      { label: "MIDI DRESSES", href: "/products?category=dresses&sub=midi-dresses" },
-      { label: "MAXI DRESSES", href: "/products?category=dresses&sub=maxi-dresses" },
-      { label: "MINI DRESSES", href: "/products?category=dresses&sub=mini-dresses" },
-      { label: "OFFICE FASHION", href: "/products?category=dresses&sub=office-fashion" },
+      { label: "ADIRE DRESSES", href: "/products?category=Women&sub=adire-dresses" },
+      { label: "MIDI DRESSES", href: "/products?category=Women&sub=midi-dresses" },
+      { label: "MAXI DRESSES", href: "/products?category=Women&sub=maxi-dresses" },
+      { label: "MINI DRESSES", href: "/products?category=Women&sub=mini-dresses" },
+      { label: "OFFICE FASHION", href: "/products?category=Women&sub=office-fashion" },
     ],
   },
   {
     label: "TOPS",
     children: [
-      { label: "ADIRE TOPS", href: "/products?category=tops&sub=adire-tops" },
-      { label: "CASUAL TOPS", href: "/products?category=tops&sub=casual-tops" },
-      { label: "BLOUSES", href: "/products?category=tops&sub=blouses" },
-      { label: "CROP TOPS", href: "/products?category=tops&sub=crop-tops" },
+      { label: "ADIRE TOPS", href: "/products?category=Women&sub=adire-tops" },
+      { label: "CASUAL TOPS", href: "/products?category=Women&sub=casual-tops" },
+      { label: "BLOUSES", href: "/products?category=Women&sub=blouses" },
+      { label: "CROP TOPS", href: "/products?category=Women&sub=crop-tops" },
     ],
   },
   {
     label: "CO-ORDS",
     children: [
-      { label: "ADIRE CO-ORDS", href: "/products?category=co-ords&sub=adire-co-ords" },
-      { label: "CASUAL CO-ORDS", href: "/products?category=co-ords&sub=casual-co-ords" },
-      { label: "FORMAL CO-ORDS", href: "/products?category=co-ords&sub=formal-co-ords" },
+      { label: "ADIRE CO-ORDS", href: "/products?category=Women&sub=adire-co-ords" },
+      { label: "CASUAL CO-ORDS", href: "/products?category=Women&sub=casual-co-ords" },
+      { label: "FORMAL CO-ORDS", href: "/products?category=Women&sub=formal-co-ords" },
     ],
   },
   {
     label: "MEN OUTFITS",
     children: [
-      { label: "ADIRE OUTFITS", href: "/products?category=men&sub=adire-outfits" },
-      { label: "ADIRE PANTS", href: "/products?category=men&sub=adire-pants" },
-      { label: "CASUAL WEAR", href: "/products?category=men&sub=casual-wear" },
-      { label: "FORMAL WEAR", href: "/products?category=men&sub=formal-wear" },
+      { label: "ADIRE OUTFITS", href: "/products?category=Men&sub=adire-outfits" },
+      { label: "ADIRE PANTS", href: "/products?category=Men&sub=adire-pants" },
+      { label: "CASUAL WEAR", href: "/products?category=Men&sub=casual-wear" },
+      { label: "FORMAL WEAR", href: "/products?category=Men&sub=formal-wear" },
     ],
   },
   { label: "ABOUT US", href: "/about" },

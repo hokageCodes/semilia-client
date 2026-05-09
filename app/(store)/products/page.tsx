@@ -10,7 +10,27 @@ import Breadcrumb from "../../../components/store/Breadcrumb";
 import { useCurrency } from "../../../lib/CurrencyContext";
 // Wishlist removed
 
-const CATEGORIES = ["Women", "Men", "Accessories", "Kids"] as const;
+/** UI label → API `category.main` (Women/Men match Female/Male inventory). */
+const MAIN_CATEGORY_FILTERS = [
+  { label: "Female", value: "Women" },
+  { label: "Male", value: "Men" },
+  { label: "Accessories", value: "Accessories" },
+  { label: "Kids", value: "Kids" },
+] as const;
+
+function normalizeCategoryParam(raw: string): string {
+  const t = raw.trim();
+  if (!t) return "";
+  if (/^female$/i.test(t)) return "Women";
+  if (/^male$/i.test(t)) return "Men";
+  return t;
+}
+
+function displayMainCategoryTitle(apiValue: string): string {
+  if (apiValue === "Women") return "Female";
+  if (apiValue === "Men") return "Male";
+  return apiValue;
+}
 const SORT_OPTIONS = [
   { label: "Newest", value: "newest" },
   { label: "Price: Low to High", value: "price_asc" },
@@ -29,7 +49,9 @@ function sortProducts(products: Product[], sort: string) {
 
 function ProductsContent() {
   const searchParams = useSearchParams();
-  const urlCategory = searchParams?.get("category") ?? "";
+  const urlCategoryRaw = searchParams?.get("category") ?? "";
+  const urlCategory = normalizeCategoryParam(urlCategoryRaw);
+  const urlSub = searchParams?.get("sub") ?? "";
   const urlFeatured = searchParams?.get("featured") ?? "";
 
   const [activeCategory, setActiveCategory] = useState(urlCategory);
@@ -65,13 +87,19 @@ function ProductsContent() {
   });
 
   const rawProducts = data?.products ?? [];
-  const products = sortProducts(rawProducts, sort);
+  const normalizedSub = normalizeCategoryLabel(urlSub);
+  const filteredProducts = normalizedSub
+    ? rawProducts.filter((product) => normalizeCategoryLabel(product.category?.sub ?? "") === normalizedSub)
+    : rawProducts;
+  const products = sortProducts(filteredProducts, sort);
 
-  const pageTitle = activeCategory
-    ? activeCategory
-    : urlFeatured
-    ? "Featured Pieces"
-    : "All Products";
+  const pageTitle = urlSub
+    ? humanizeCategoryLabel(urlSub)
+    : activeCategory
+      ? displayMainCategoryTitle(activeCategory)
+      : urlFeatured
+        ? "Featured Pieces"
+        : "All Products";
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10">
@@ -79,7 +107,15 @@ function ProductsContent() {
         items={[
           { label: "Home", href: "/" },
           { label: "Categories", href: "/categories" },
-          { label: activeCategory || (urlFeatured ? "Featured" : "All Products") },
+          {
+            label: urlSub
+              ? humanizeCategoryLabel(urlSub)
+              : activeCategory
+                ? displayMainCategoryTitle(activeCategory)
+                : urlFeatured
+                  ? "Featured"
+                  : "All Products",
+          },
         ]}
       />
 
@@ -110,17 +146,17 @@ function ProductsContent() {
           >
             All
           </button>
-          {CATEGORIES.map((cat) => (
+          {MAIN_CATEGORY_FILTERS.map(({ label, value }) => (
             <button
-              key={cat}
-              onClick={() => setActiveCategory(cat === activeCategory ? "" : cat)}
+              key={value}
+              onClick={() => setActiveCategory(value === activeCategory ? "" : value)}
               className={`px-4 py-1.5 font-sans text-[10px] uppercase tracking-widest border transition-colors rounded-sm ${
-                activeCategory === cat
+                activeCategory === value
                   ? "bg-secondary text-white border-secondary"
                   : "border-secondary/20 text-secondary/60 hover:border-secondary/50 hover:text-secondary"
               }`}
             >
-              {cat}
+              {label}
             </button>
           ))}
           {activeCategory && (
@@ -192,7 +228,7 @@ function ProductsContent() {
         <div className="py-24 flex flex-col items-center gap-4 text-center">
           <p className="font-serif text-2xl text-secondary/30">No pieces found.</p>
           <p className="font-sans text-sm text-secondary/40">
-            {activeCategory ? `No ${activeCategory} items yet.` : "Check back soon."}
+            {activeCategory ? `No ${displayMainCategoryTitle(activeCategory)} pieces yet.` : "Check back soon."}
           </p>
           {activeCategory && (
             <button
@@ -353,4 +389,14 @@ export default function ProductsPage() {
       <ProductsContent />
     </Suspense>
   );
+}
+
+function normalizeCategoryLabel(value: string): string {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+function humanizeCategoryLabel(value: string): string {
+  return value
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
 }

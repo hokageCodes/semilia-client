@@ -9,6 +9,7 @@ import {
   Users,
   BarChart2,
   Mail,
+  Coins,
   Settings,
   LogOut,
   Layers,
@@ -49,6 +50,7 @@ const navItems = [
   { label: "Orders", href: "/admin/orders", icon: ClipboardList },
   { label: "Customers", href: "/admin/customers", icon: Users },
   { label: "Newsletter", href: "/admin/newsletter", icon: Mail },
+  { label: "FX Rates", href: "/admin/fx-rates", icon: Coins },
 ];
 
 export default function AdminSidebar() {

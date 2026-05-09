@@ -8,11 +8,11 @@ export default function StorySection() {
 
           {/* Image */}
           <div className="w-full lg:w-1/2 flex-shrink-0">
-            <div className="relative aspect-[4/3] lg:aspect-[16/10] overflow-hidden rounded-sm bg-muted">
+            <div className="rounded-sm bg-muted overflow-hidden">
               <img
-                src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=80"
+                src="/artisan.png"
                 alt="Semilia artisan at work"
-                className="absolute inset-0 w-full h-full object-cover object-center"
+                className="block w-full h-auto"
               />
             </div>
           </div>
