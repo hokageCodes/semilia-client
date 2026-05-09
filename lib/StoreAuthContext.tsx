@@ -11,6 +11,7 @@ import {
 import axios from "axios";
 import { loginRequest, type AuthUser } from "./api/storeAuth";
 import { devBearerHeaders } from "./api/devBearer";
+import { requirePublicApiUrl } from "./api/publicApiUrl";
 
 export interface StoreUser {
   id: string;
@@ -35,7 +36,7 @@ const StoreAuthContext = createContext<StoreAuthContextValue | null>(null);
 
 const TOKEN_KEY = "store_token";
 const USER_KEY = "store_user";
-const BASE = process.env.NEXT_PUBLIC_API_URL;
+const API_ORIGIN = requirePublicApiUrl();
 
 function normalizeUser(u: AuthUser): StoreUser {
   return { id: u._id, name: u.name, email: u.email, role: u.role };
@@ -49,19 +50,14 @@ export function StoreAuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function hydrate() {
       try {
-        const { data } = await axios.get(`${BASE}/api/auth/me`, {
+        const { data } = await axios.get(`${API_ORIGIN}/api/auth/me`, {
           headers: devBearerHeaders("store_token"),
         });
         const u = data.user;
         const normalized = normalizeUser(u);
         setUser(normalized);
         localStorage.setItem(USER_KEY, JSON.stringify(normalized));
-        if (process.env.NODE_ENV !== "production") {
-          const t = localStorage.getItem(TOKEN_KEY);
-          setToken(t);
-        } else {
-          setToken(null);
-        }
+        setToken(localStorage.getItem(TOKEN_KEY));
       } catch {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
@@ -77,7 +73,7 @@ export function StoreAuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (email: string, password: string) => {
     const data = await loginRequest(email, password);
     const normalized = normalizeUser(data.user);
-    if (process.env.NODE_ENV !== "production" && data.token) {
+    if (data.token) {
       localStorage.setItem(TOKEN_KEY, data.token);
       setToken(data.token);
     } else {
@@ -90,7 +86,7 @@ export function StoreAuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     try {
-      await axios.post(`${BASE}/api/auth/logout`);
+      await axios.post(`${API_ORIGIN}/api/auth/logout`);
     } catch {
       /* still clear client state */
     }
@@ -110,7 +106,7 @@ export function StoreAuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setSession = useCallback((nextUser: StoreUser, tokenFromBody?: string | null) => {
-    if (process.env.NODE_ENV !== "production" && tokenFromBody) {
+    if (tokenFromBody) {
       localStorage.setItem(TOKEN_KEY, tokenFromBody);
       setToken(tokenFromBody);
     } else {

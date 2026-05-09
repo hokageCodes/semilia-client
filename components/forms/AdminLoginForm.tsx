@@ -36,7 +36,7 @@ export default function AdminLoginForm() {
   const mutation = useMutation<LoginResponse, Error, FormValues>({
     mutationFn: loginAdmin,
     onSuccess: (data) => {
-      if (process.env.NODE_ENV !== "production" && data.token) {
+      if (data.token) {
         localStorage.setItem("admin_token", data.token);
       }
       toast.success("Login successful");
