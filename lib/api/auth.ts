@@ -2,10 +2,15 @@ import axios from "axios";
 
 export async function loginAdmin({ email, password }: { email: string; password: string }) {
   try {
-    const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/admin/login`, {
-      email,
-      password,
-    });
+    const base = process.env.NEXT_PUBLIC_API_URL?.trim()?.replace(/\/+$/, "");
+    if (!base) {
+      throw new Error("NEXT_PUBLIC_API_URL is not configured.");
+    }
+    const res = await axios.post(
+      `${base}/api/auth/admin/login`,
+      { email, password },
+      { withCredentials: true, timeout: 25_000 },
+    );
     if (res.status >= 400 || !res.data?.user) {
       throw new Error(res.data?.message || "Invalid credentials");
     }

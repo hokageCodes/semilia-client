@@ -6,10 +6,34 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import { LucideLoader2 } from "lucide-react";
 import { devBearerHeaders } from "../../lib/api/devBearer";
+import { requirePublicApiUrl } from "../../lib/api/publicApiUrl";
+
+async function fetchMe(retries: number): Promise<{ user: { role?: string } }> {
+  const base = requirePublicApiUrl();
+  const headers = devBearerHeaders("admin_token");
+  try {
+    const { data } = await axios.get(`${base}/api/auth/me`, {
+      headers,
+      withCredentials: true,
+      timeout: 20_000,
+    });
+    return data;
+  } catch {
+    if (retries > 0 && typeof window !== "undefined") {
+      await new Promise((r) => setTimeout(r, 350));
+      const { data } = await axios.get(`${base}/api/auth/me`, {
+        headers,
+        withCredentials: true,
+        timeout: 20_000,
+      });
+      return data;
+    }
+    throw firstErr;
+  }
+}
 
 /**
- * Verifies admin session with the API (httpOnly cookie + optional dev Bearer).
- * Avoids trusting localStorage alone.
+ * Verifies admin session with the API (Bearer + httpOnly cookie).
  */
 export default function AdminAuthGate({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -19,10 +43,7 @@ export default function AdminAuthGate({ children }: { children: ReactNode }) {
     let cancelled = false;
     (async () => {
       try {
-        const base = process.env.NEXT_PUBLIC_API_URL;
-        const { data } = await axios.get(`${base}/api/auth/me`, {
-          headers: devBearerHeaders("admin_token"),
-        });
+        const data = await fetchMe(1);
         if (cancelled) return;
         if (data.user?.role !== "admin") {
           router.replace("/admin/login");
