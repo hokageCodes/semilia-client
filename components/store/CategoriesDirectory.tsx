@@ -5,7 +5,11 @@ import { ArrowRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchProducts } from "../../lib/api/products";
 
-const CATEGORIES = [
+type CategoryLink = { label: string; href: string };
+type CollectionGroup = { label: string; href: string; items: CategoryLink[] };
+type TopCategory = { label: string; href: string; collections: CollectionGroup[] };
+
+const CATEGORIES: TopCategory[] = [
   {
     label: "Female",
     href: "/products?category=Female",
@@ -73,7 +77,7 @@ const CATEGORIES = [
     href: "/products?sale=true",
     collections: [],
   },
-] as const;
+];
 
 function normalizeCategoryLabel(value: string): string {
   return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
