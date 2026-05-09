@@ -30,6 +30,13 @@ export default function ProductDetailPage() {
 
   function handleAddToBag() {
     if (!product) return;
+    const soldOut = !!product.soldOut;
+    const preorder = !!product.preorderAvailable;
+    const canPurchase = product.status === "active" && (!soldOut || preorder);
+    if (!canPurchase) {
+      toast.error("This item is not available to purchase right now.");
+      return;
+    }
     if (product.variants && product.variants.length > 0) {
       const missing = product.variants.find((v) => !selectedOptions[v.name]);
       if (missing) {
@@ -45,8 +52,9 @@ export default function ProductDetailPage() {
       category: product.category?.main,
       selectedOptions: Object.keys(selectedOptions).length > 0 ? selectedOptions : undefined,
       qty,
+      isPreorder: preorder,
     });
-    toast.success("Added to bag!");
+    toast.success(preorder ? "Added to bag (pre-order)" : "Added to bag!");
   }
 
   if (isLoading) {
@@ -103,6 +111,10 @@ export default function ProductDetailPage() {
   const lowerPrice = Math.min(originalPrice, currentPrice);
   const discount = isOnSale ? Math.round(((higherPrice - lowerPrice) / higherPrice) * 100) : 0;
 
+  const soldOut = !!product.soldOut;
+  const preorder = !!product.preorderAvailable;
+  const canPurchase = product.status === "active" && (!soldOut || preorder);
+
   const prevImg = () => setActiveImg((i) => (i - 1 + images.length) % images.length);
   const nextImg = () => setActiveImg((i) => (i + 1) % images.length);
 
@@ -141,6 +153,17 @@ export default function ProductDetailPage() {
               <span className="absolute top-4 left-4 text-[9px] font-sans font-bold uppercase tracking-widest bg-primary text-secondary px-2 py-1 z-10">
                 -{discount}%
               </span>
+            )}
+            {soldOut && (
+              <p className="absolute bottom-3 left-3 right-3 z-10 text-center font-sans text-[10px] font-semibold uppercase tracking-widest text-red-600 drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)]">
+                Sold out
+                {preorder ? " · Pre-order available" : ""}
+              </p>
+            )}
+            {!soldOut && preorder && (
+              <p className="absolute bottom-3 left-3 right-3 z-10 text-center font-sans text-[10px] font-semibold uppercase tracking-widest text-red-600 drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)]">
+                Pre-order
+              </p>
             )}
 
 
@@ -226,6 +249,26 @@ export default function ProductDetailPage() {
 
           <div className="h-px bg-secondary/10 mb-5" />
 
+          {(soldOut || preorder) && (
+            <div className="mb-5 space-y-2">
+              {soldOut && preorder && (
+                <p className="font-sans text-sm leading-relaxed text-red-600">
+                  This piece is currently sold out, but you can pre-order. You&apos;ll be charged at checkout; we&apos;ll ship when your order is ready.
+                </p>
+              )}
+              {soldOut && !preorder && (
+                <p className="font-sans text-sm leading-relaxed text-red-600">
+                  This piece is sold out and pre-orders are closed. Check back later or explore similar styles.
+                </p>
+              )}
+              {!soldOut && preorder && (
+                <p className="font-sans text-sm leading-relaxed text-red-600">
+                  This item is available on pre-order. Fulfillment times may be longer than usual — we&apos;ll keep you updated after you order.
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Description */}
           {product.description && (
             <p className="font-sans text-sm text-secondary/60 leading-relaxed mb-6">
@@ -295,13 +338,19 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
-          {/* Add to cart */}
+          {/* Add to cart / pre-order */}
           <button
+            type="button"
             onClick={handleAddToBag}
-            className="flex items-center justify-center gap-2 w-full py-4 bg-secondary text-white font-sans text-[11px] font-semibold uppercase tracking-widest hover:bg-secondary/90 transition-colors mb-3"
+            disabled={!canPurchase}
+            className={`flex items-center justify-center gap-2 w-full py-4 font-sans text-[11px] font-semibold uppercase tracking-widest transition-colors mb-3 ${
+              canPurchase
+                ? "bg-secondary text-white hover:bg-secondary/90"
+                : "bg-secondary/35 text-white/80 cursor-not-allowed"
+            }`}
           >
             <ShoppingBag size={15} />
-            Add to Bag
+            {!canPurchase ? "Unavailable" : preorder ? "Pre-order" : "Add to Bag"}
           </button>
 
           {/* Tags */}

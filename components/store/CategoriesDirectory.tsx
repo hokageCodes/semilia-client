@@ -130,32 +130,6 @@ export default function CategoriesDirectory() {
         <div className="mt-8 h-px bg-secondary/10" />
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 lg:px-10 pb-10">
-        <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.35em] text-secondary/40 mb-4">
-          Shop by gender
-        </p>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <Link
-            href="/products?category=Female"
-            className="group flex flex-col justify-between rounded-sm border border-secondary/15 bg-white p-8 hover:border-primary/50 hover:bg-primary/5 transition-colors min-h-[140px]"
-          >
-            <span className="font-serif text-3xl text-secondary group-hover:text-primary transition-colors">Female</span>
-            <span className="font-sans text-[10px] uppercase tracking-widest text-secondary/45 mt-4 inline-flex items-center gap-2">
-              Shop women&apos;s styles <ArrowRight size={12} className="text-primary" />
-            </span>
-          </Link>
-          <Link
-            href="/products?category=Male"
-            className="group flex flex-col justify-between rounded-sm border border-secondary/15 bg-white p-8 hover:border-primary/50 hover:bg-primary/5 transition-colors min-h-[140px]"
-          >
-            <span className="font-serif text-3xl text-secondary group-hover:text-primary transition-colors">Male</span>
-            <span className="font-sans text-[10px] uppercase tracking-widest text-secondary/45 mt-4 inline-flex items-center gap-2">
-              Shop men&apos;s styles <ArrowRight size={12} className="text-primary" />
-            </span>
-          </Link>
-        </div>
-      </div>
-
       <div className="max-w-6xl mx-auto px-6 lg:px-10 pb-28 space-y-0">
         {visibleCategories.map((cat, ci) => {
           const visibleCollections = cat.collections.map((collection) => ({

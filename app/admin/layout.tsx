@@ -1,10 +1,6 @@
-import AdminShell from "../../components/admin/AdminShell";
 import AdminProviders from "../../components/admin/AdminProviders";
 
-export default function AdminLayout({ children }) {
-  return (
-    <AdminProviders>
-      <AdminShell>{children}</AdminShell>
-    </AdminProviders>
-  );
+/** Shell + sidebar live only under `(dashboard)` so `/admin/login` stays a centered page. */
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <AdminProviders>{children}</AdminProviders>;
 }

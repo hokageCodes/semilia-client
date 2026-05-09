@@ -28,7 +28,8 @@ interface FormState {
   brand: string;
   price: string;
   originalPrice: string;
-  countInStock: string;
+  soldOut: boolean;
+  preorderAvailable: boolean;
   categoryMain: CategoryMain;
   categorySub: string;
   status: "active" | "inactive" | "draft" | "archived";
@@ -56,7 +57,8 @@ const defaultState: FormState = {
   brand: "",
   price: "0",
   originalPrice: "0",
-  countInStock: "0",
+  soldOut: false,
+  preorderAvailable: false,
   categoryMain: "Women",
   categorySub: "",
   status: "active",
@@ -76,14 +78,20 @@ function productToForm(p: Product): FormState {
     brand: p.brand ?? "",
     price: typeof p.price === "number" ? String(p.price) : "0",
     originalPrice: typeof p.originalPrice === "number" ? String(p.originalPrice) : "0",
-    countInStock: typeof p.countInStock === "number" ? String(p.countInStock) : "0",
+    soldOut: !!p.soldOut,
+    preorderAvailable: !!p.preorderAvailable,
     categoryMain: p.category?.main ?? "Women",
     categorySub: p.category?.sub ?? "",
     status: p.status ?? "active",
     isFeatured: p.isFeatured ?? false,
     tags: Array.isArray(p.tags) ? p.tags.join(", ") : "",
     images: Array.isArray(p.images) ? p.images : [],
-    variants: Array.isArray(p.variants) ? p.variants : [],
+    variants: Array.isArray(p.variants)
+      ? p.variants.map((v) => ({
+          ...v,
+          options: (v.options ?? []).map((o) => ({ value: o.value })),
+        }))
+      : [],
     metaTitle: p.metaTitle ?? "",
     metaDescription: p.metaDescription ?? "",
   };
@@ -129,8 +137,6 @@ export default function ProductFormPage({ product }: Props) {
     // Parse and validate numbers
     const price = parseFloat(form.price);
     const originalPrice = form.originalPrice ? parseFloat(form.originalPrice) : undefined;
-    const countInStock = parseInt(form.countInStock);
-
     return {
       name: form.name?.trim() || "Unnamed Product",
       slug: form.slug || toSlug(form.name || "Unnamed Product"),
@@ -138,7 +144,8 @@ export default function ProductFormPage({ product }: Props) {
       brand: form.brand?.trim() || undefined,
       price: isNaN(price) ? 0 : Math.round(price),
       originalPrice: originalPrice && !isNaN(originalPrice) ? Math.round(originalPrice) : undefined,
-      countInStock: isNaN(countInStock) ? 0 : countInStock,
+      soldOut: form.soldOut,
+      preorderAvailable: form.preorderAvailable,
       category: {
         main: form.categoryMain || "Women",
         sub: form.categorySub?.trim() || "General",
@@ -148,7 +155,13 @@ export default function ProductFormPage({ product }: Props) {
       tags: form.tags ? form.tags.split(",").map((t) => t.trim()).filter(Boolean) : [],
       images: Array.isArray(form.images) ? form.images : [],
       mainImage: Array.isArray(form.images) && form.images[0]?.url ? form.images[0].url : "",
-      variants: Array.isArray(form.variants) ? form.variants : [],
+      variants: Array.isArray(form.variants)
+        ? form.variants.map((v) => ({
+            name: v.name,
+            required: v.required,
+            options: v.options.map((o) => ({ value: o.value })),
+          }))
+        : [],
       metaTitle: form.metaTitle?.trim() || undefined,
       metaDescription: form.metaDescription?.trim() || undefined,
     };
@@ -159,8 +172,6 @@ export default function ProductFormPage({ product }: Props) {
     const price = parseFloat(form.price);
     if (isNaN(price) || price <= 0) return toast.error("Price must be a positive number");
     if (!form.categorySub.trim()) return toast.error("Sub-category is required");
-    const countInStock = parseInt(form.countInStock);
-    if (isNaN(countInStock) || countInStock < 0) return toast.error("Stock must be a non-negative integer");
     mutation.mutate(buildPayload());
   }
 
@@ -193,7 +204,7 @@ export default function ProductFormPage({ product }: Props) {
   function addVariant() {
     set("variants", [
       ...form.variants,
-      { name: "", options: [{ value: "", stock: 0 }] },
+      { name: "", options: [{ value: "" }] },
     ]);
   }
 
@@ -208,23 +219,19 @@ export default function ProductFormPage({ product }: Props) {
     set(
       "variants",
       form.variants.map((v, i) =>
-        i === vi ? { ...v, options: [...v.options, { value: "", stock: 0 }] } : v
+        i === vi ? { ...v, options: [...v.options, { value: "" }] } : v
       )
     );
   }
 
-  function updateOption(vi: number, oi: number, field: "value" | "stock", val: string) {
+  function updateOption(vi: number, oi: number, val: string) {
     set(
       "variants",
       form.variants.map((v, i) =>
         i === vi
           ? {
               ...v,
-              options: v.options.map((o, j) =>
-                j === oi
-                  ? { ...o, [field]: field === "stock" ? parseInt(val) || 0 : val }
-                  : o
-              ),
+              options: v.options.map((o, j) => (j === oi ? { ...o, value: val } : o)),
             }
           : v
       )
@@ -396,7 +403,6 @@ export default function ProductFormPage({ product }: Props) {
                         <thead>
                           <tr className="bg-muted/40 border-b border-border">
                             <th className="text-left px-4 py-2.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Value</th>
-                            <th className="text-left px-4 py-2.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-widest w-28">Inventory</th>
                             <th className="w-10" />
                           </tr>
                         </thead>
@@ -406,18 +412,9 @@ export default function ProductFormPage({ product }: Props) {
                               <td className="px-4 py-2.5">
                                 <input
                                   value={opt.value}
-                                  onChange={(e) => updateOption(vi, oi, "value", e.target.value)}
+                                  onChange={(e) => updateOption(vi, oi, e.target.value)}
                                   placeholder="e.g. Black / Small"
                                   className="w-full h-8 px-2 rounded bg-white border border-border text-sm font-sans text-secondary focus:outline-none focus:ring-1 focus:ring-primary/40 focus:border-primary transition"
-                                />
-                              </td>
-                              <td className="px-4 py-2.5">
-                                <input
-                                  type="number"
-                                  min={0}
-                                  value={opt.stock ?? 0}
-                                  onChange={(e) => updateOption(vi, oi, "stock", e.target.value)}
-                                  className="w-full h-8 px-2 rounded bg-white border border-border text-sm font-sans text-secondary text-center focus:outline-none focus:ring-1 focus:ring-primary/40 focus:border-primary transition"
                                 />
                               </td>
                               <td className="px-2 py-2.5 text-center">
@@ -531,16 +528,43 @@ export default function ProductFormPage({ product }: Props) {
               </div>
             </Field>
 
-            <Field label="Stock Quantity">
-              <input
-                type="number"
-                min={0}
-                value={form.countInStock}
-                onChange={(e) => set("countInStock", e.target.value)}
-                placeholder="0"
-                className={inputCls}
-              />
-            </Field>
+            <div className="space-y-3 pt-2 border-t border-border">
+              <p className="text-xs font-semibold font-sans text-secondary">Storefront availability</p>
+              <div className="flex items-start gap-3">
+                <input
+                  id="soldOut"
+                  type="checkbox"
+                  checked={form.soldOut}
+                  onChange={(e) => set("soldOut", e.target.checked)}
+                  className="w-4 h-4 accent-primary rounded mt-0.5"
+                />
+                <div>
+                  <label htmlFor="soldOut" className="text-sm font-semibold font-sans text-secondary cursor-pointer">
+                    Mark as sold out
+                  </label>
+                  <p className="text-[10px] text-muted-foreground font-sans mt-0.5">
+                    Shows a sold-out banner. Customers cannot buy unless pre-order is enabled below.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <input
+                  id="preorder"
+                  type="checkbox"
+                  checked={form.preorderAvailable}
+                  onChange={(e) => set("preorderAvailable", e.target.checked)}
+                  className="w-4 h-4 accent-primary rounded mt-0.5"
+                />
+                <div>
+                  <label htmlFor="preorder" className="text-sm font-semibold font-sans text-secondary cursor-pointer">
+                    Available for pre-order
+                  </label>
+                  <p className="text-[10px] text-muted-foreground font-sans mt-0.5">
+                    Allows checkout (orders are tagged as pre-order). Use with sold out for waitlist-style drops, or alone for &quot;made to order&quot; pieces.
+                  </p>
+                </div>
+              </div>
+            </div>
 
             <div className="flex items-center gap-3 pt-1">
               <input

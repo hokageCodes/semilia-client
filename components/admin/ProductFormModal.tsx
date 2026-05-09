@@ -23,7 +23,8 @@ const empty: ProductPayload = {
   brand: "",
   price: 0,
   originalPrice: undefined,
-  countInStock: 0,
+  soldOut: false,
+  preorderAvailable: false,
   category: { main: "Women", sub: "" },
   status: "active",
   isFeatured: false,
@@ -55,13 +56,17 @@ export default function ProductFormModal({ open, onClose, product }: Props) {
         brand: product.brand ?? "",
         price: product.price,
         originalPrice: product.originalPrice,
-        countInStock: product.countInStock,
+        soldOut: !!product.soldOut,
+        preorderAvailable: !!product.preorderAvailable,
         category: product.category,
         status: product.status ?? "active",
         isFeatured: product.isFeatured ?? false,
         tags: product.tags ?? [],
         images: product.images ?? [],
-        variants: product.variants ?? [],
+        variants: (product.variants ?? []).map((v) => ({
+          ...v,
+          options: v.options.map((o) => ({ value: o.value })),
+        })),
       });
       setTagsInput((product.tags ?? []).join(", "));
     } else {
@@ -121,7 +126,7 @@ export default function ProductFormModal({ open, onClose, product }: Props) {
 
   // Variant helpers
   function addVariant() {
-    set("variants", [...(form.variants ?? []), { name: "", options: [{ value: "", stock: 0 }] }]);
+    set("variants", [...(form.variants ?? []), { name: "", options: [{ value: "" }] }]);
   }
 
   function updateVariant(vi: number, key: keyof Variant, value: any) {
@@ -137,19 +142,17 @@ export default function ProductFormModal({ open, onClose, product }: Props) {
 
   function addOption(vi: number) {
     const updated = (form.variants ?? []).map((v, i) =>
-      i === vi ? { ...v, options: [...v.options, { value: "", stock: 0 }] } : v
+      i === vi ? { ...v, options: [...v.options, { value: "" }] } : v
     );
     set("variants", updated);
   }
 
-  function updateOption(vi: number, oi: number, key: "value" | "stock", val: any) {
+  function updateOption(vi: number, oi: number, val: string) {
     const updated = (form.variants ?? []).map((v, i) =>
       i === vi
         ? {
             ...v,
-            options: v.options.map((o, j) =>
-              j === oi ? { ...o, [key]: key === "stock" ? Number(val) : val } : o
-            ),
+            options: v.options.map((o, j) => (j === oi ? { ...o, value: val } : o)),
           }
         : v
     );
@@ -165,9 +168,14 @@ export default function ProductFormModal({ open, onClose, product }: Props) {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const payload = {
+    const payload: ProductPayload = {
       ...form,
       tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
+      variants: (form.variants ?? []).map((v) => ({
+        name: v.name,
+        required: v.required,
+        options: v.options.map((o) => ({ value: o.value })),
+      })),
     };
     saveMutation.mutate(payload);
   }
@@ -265,10 +273,10 @@ export default function ProductFormModal({ open, onClose, product }: Props) {
             </div>
           </section>
 
-          {/* Pricing & Stock */}
+          {/* Pricing & availability */}
           <section className="space-y-4">
-            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Pricing & Stock</h3>
-            <div className="grid grid-cols-3 gap-4">
+            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Pricing & availability</h3>
+            <div className="grid grid-cols-2 gap-4">
               <Field label="Price (₦) *">
                 <input
                   required
@@ -292,16 +300,26 @@ export default function ProductFormModal({ open, onClose, product }: Props) {
                   className={inputCls}
                 />
               </Field>
-              <Field label="In Stock *">
+            </div>
+            <div className="flex flex-col gap-2">
+              <label className="flex items-center gap-2 text-sm font-sans text-secondary">
                 <input
-                  required
-                  type="number"
-                  min={0}
-                  value={form.countInStock || ""}
-                  onChange={(e) => set("countInStock", parseInt(e.target.value) || 0)}
-                  className={inputCls}
+                  type="checkbox"
+                  checked={!!form.soldOut}
+                  onChange={(e) => set("soldOut", e.target.checked)}
+                  className="w-4 h-4 accent-primary rounded"
                 />
-              </Field>
+                Sold out (show banner; block purchase unless pre-order is on)
+              </label>
+              <label className="flex items-center gap-2 text-sm font-sans text-secondary">
+                <input
+                  type="checkbox"
+                  checked={!!form.preorderAvailable}
+                  onChange={(e) => set("preorderAvailable", e.target.checked)}
+                  className="w-4 h-4 accent-primary rounded"
+                />
+                Available for pre-order
+              </label>
             </div>
           </section>
 
@@ -429,17 +447,9 @@ export default function ProductFormModal({ open, onClose, product }: Props) {
                     <div key={oi} className="flex items-center gap-2">
                       <input
                         value={opt.value}
-                        onChange={(e) => updateOption(vi, oi, "value", e.target.value)}
+                        onChange={(e) => updateOption(vi, oi, e.target.value)}
                         placeholder="Option value (e.g. XS, Red)"
                         className={inputCls + " flex-1"}
-                      />
-                      <input
-                        type="number"
-                        min={0}
-                        value={opt.stock ?? 0}
-                        onChange={(e) => updateOption(vi, oi, "stock", e.target.value)}
-                        placeholder="Stock"
-                        className={inputCls + " w-20"}
                       />
                       {variant.options.length > 1 && (
                         <button

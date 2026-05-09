@@ -122,18 +122,22 @@ export default function ProductViewDrawer({ product, onClose }: Props) {
                 </span>
               </Row>
             )}
-            <Row label="In Stock">
-              <span
-                className={`text-sm font-semibold font-sans ${
-                  product.countInStock === 0
-                    ? "text-destructive"
-                    : product.countInStock < 10
-                    ? "text-amber-600"
-                    : "text-secondary"
-                }`}
-              >
-                {product.countInStock} units
-              </span>
+            <Row label="Storefront">
+              <div className="flex flex-wrap gap-2">
+                {product.soldOut && (
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded border bg-destructive/10 text-destructive border-destructive/20">
+                    Sold out
+                  </span>
+                )}
+                {product.preorderAvailable && (
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
+                    Pre-order enabled
+                  </span>
+                )}
+                {!product.soldOut && !product.preorderAvailable && (
+                  <span className="text-sm font-sans text-secondary">Available to purchase</span>
+                )}
+              </div>
             </Row>
           </Section>
 
@@ -183,9 +187,6 @@ export default function ProductViewDrawer({ product, onClose }: Props) {
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-sans text-secondary bg-muted border border-border"
                         >
                           {(opt as any).value ?? opt}
-                          {(opt as any).stock !== undefined && (
-                            <span className="text-muted-foreground text-[10px]">({(opt as any).stock})</span>
-                          )}
                         </span>
                       ))}
                     </div>

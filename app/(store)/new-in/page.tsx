@@ -5,6 +5,7 @@ import { useState, useRef, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { fetchProducts, type Product } from "../../../lib/api/products";
 import Breadcrumb from "../../../components/store/Breadcrumb";
+import { SoldOutBanner } from "../../../components/store/SoldOutBanner";
 
 function NewInContent() {
   const { data, isLoading, isError } = useQuery({
@@ -120,8 +121,9 @@ function ProductCard({ product }: { product: Product }) {
           </div>
         )}
 
-        {/* New badge */}
-        <div className="absolute top-3 left-3 z-10">
+        {/* Sold out (same ribbon weight as Featured) + New */}
+        <div className="absolute top-3 left-3 z-10 flex flex-col gap-2 items-start">
+          {product.soldOut && <SoldOutBanner preorder={product.preorderAvailable} />}
           <span className="px-2 py-0.5 bg-primary text-secondary text-[9px] font-bold font-sans uppercase tracking-wider">
             New
           </span>
@@ -155,15 +157,17 @@ function ProductCard({ product }: { product: Product }) {
         <p className="font-sans text-sm font-medium text-secondary leading-snug mb-1.5 group-hover:text-primary transition-colors line-clamp-2">
           {product.name}
         </p>
-        <div className="flex items-center gap-2">
-          <span className="font-sans text-sm font-semibold text-secondary">
-            ₦{product.price.toLocaleString()}
-          </span>
-          {isOnSale && (
-            <span className="font-sans text-xs text-muted-foreground line-through">
-              ₦{product.originalPrice!.toLocaleString()}
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-2">
+            <span className="font-sans text-sm font-semibold text-secondary">
+              ₦{product.price.toLocaleString()}
             </span>
-          )}
+            {isOnSale && (
+              <span className="font-sans text-xs text-muted-foreground line-through">
+                ₦{product.originalPrice!.toLocaleString()}
+              </span>
+            )}
+          </div>
         </div>
       </Link>
     </div>

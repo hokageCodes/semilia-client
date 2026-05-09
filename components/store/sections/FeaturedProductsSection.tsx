@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { fetchProducts, type Product } from "../../../lib/api/products";
 import { useCurrency } from "../../../lib/CurrencyContext";
+import { SoldOutBanner } from "../SoldOutBanner";
 
 export default function FeaturedProductsSection() {
   const { data, isLoading, isError } = useQuery({
@@ -140,6 +141,19 @@ function ProductCard({ product }: { product: Product }) {
           </div>
         )}
 
+        {product.soldOut && (
+          <div className="absolute top-3 left-3 z-10">
+            <SoldOutBanner preorder={product.preorderAvailable} />
+          </div>
+        )}
+        {!product.soldOut && product.isFeatured && (
+          <div className="absolute top-3 left-3 z-10">
+            <span className="inline-block px-3 py-1.5 sm:px-3.5 sm:py-2 bg-secondary text-white text-[11px] sm:text-sm font-bold font-sans uppercase tracking-widest shadow-sm">
+              Featured
+            </span>
+          </div>
+        )}
+
         {/* Wishlist removed */}
 
         {/* Bottom: dots + Add to Cart — always visible */}
@@ -174,15 +188,17 @@ function ProductCard({ product }: { product: Product }) {
         <p className="font-sans text-sm font-medium text-secondary leading-snug mb-1.5 group-hover:text-primary transition-colors line-clamp-2">
           {product.name}
         </p>
-        <div className="flex items-center gap-2">
-          <span className="font-sans text-sm font-semibold text-secondary">
-            {formatPrice(product.price)}
-          </span>
-          {isOnSale && discount > 0 && (
-            <span className="font-sans text-xs text-muted-foreground line-through">
-              {formatPrice(product.originalPrice!)}
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-2">
+            <span className="font-sans text-sm font-semibold text-secondary">
+              {formatPrice(product.price)}
             </span>
-          )}
+            {isOnSale && discount > 0 && (
+              <span className="font-sans text-xs text-muted-foreground line-through">
+                {formatPrice(product.originalPrice!)}
+              </span>
+            )}
+          </div>
         </div>
       </Link>
     </div>

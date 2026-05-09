@@ -48,49 +48,65 @@ export default function AdminLoginForm() {
 
   return (
     <form
-      className="space-y-6 max-w-sm mx-auto bg-white p-8 rounded-xl shadow-lg border"
+      className="w-full max-w-md space-y-8 rounded-xl border border-border bg-card p-8 md:p-10 shadow-luxury"
       onSubmit={handleSubmit((values) => {
         mutation.mutate(values);
       })}
       autoComplete="off"
     >
-      <div>
-        <label htmlFor="email" className="block mb-1 font-medium">Email</label>
+      <div className="space-y-3">
+        <label
+          htmlFor="email"
+          className="block font-sans text-sm font-semibold uppercase tracking-wider text-secondary"
+        >
+          Email
+        </label>
         <Input
           id="email"
           type="email"
           {...register("email")}
           autoFocus
           aria-invalid={!!errors.email}
-          placeholder="Enter your email"
+          placeholder="you@example.com"
+          className="h-12 md:h-14 rounded-lg border-border bg-background px-4 text-base md:text-lg placeholder:text-secondary-light/70"
         />
-        {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
+        {errors.email && (
+          <p className="font-sans text-sm text-destructive">{errors.email.message}</p>
+        )}
       </div>
-      <div>
-        <label htmlFor="password" className="block mb-1 font-medium">Password</label>
+      <div className="space-y-3">
+        <label
+          htmlFor="password"
+          className="block font-sans text-sm font-semibold uppercase tracking-wider text-secondary"
+        >
+          Password
+        </label>
         <Input
           id="password"
           type="password"
           {...register("password")}
           aria-invalid={!!errors.password}
-          placeholder="Enter your password"
+          placeholder="••••••••"
+          className="h-12 md:h-14 rounded-lg border-border bg-background px-4 text-base md:text-lg placeholder:text-secondary-light/70"
         />
-        {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>}
+        {errors.password && (
+          <p className="font-sans text-sm text-destructive">{errors.password.message}</p>
+        )}
       </div>
       <Button
         type="submit"
-        className="w-full h-11 text-base font-semibold flex items-center justify-center gap-2"
-        disabled={isSubmitting || mutation.status === 'pending'}
-        aria-busy={isSubmitting || mutation.status === 'pending'}
+        className="w-full h-12 md:h-14 rounded-lg text-base md:text-lg font-semibold tracking-wide shadow-gold"
+        disabled={isSubmitting || mutation.status === "pending"}
+        aria-busy={isSubmitting || mutation.status === "pending"}
         size="lg"
       >
-        {(isSubmitting || mutation.status === 'pending') ? (
+        {isSubmitting || mutation.status === "pending" ? (
           <>
-            <LucideLoader2 className="animate-spin w-5 h-5" />
-            <span>Loading...</span>
+            <LucideLoader2 className="animate-spin h-6 w-6" aria-hidden />
+            <span>Signing in…</span>
           </>
         ) : (
-          "Sign in as Admin"
+          "Sign in"
         )}
       </Button>
     </form>

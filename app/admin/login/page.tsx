@@ -1,28 +1,20 @@
-// Admin Login Page (Full page, left: image, right: login form)
-import Image from 'next/image';
-import AdminLoginForm from '../../../components/forms/AdminLoginForm';
+import AdminLoginForm from "../../../components/forms/AdminLoginForm";
 
 export default function AdminLoginPage() {
   return (
-    <div className="min-h-screen flex">
-      {/* Left: Full image */}
-      <div className="hidden md:flex w-1/2 bg-black relative">
-        <Image
-          src="/admin-login-bg.jpg"
-          alt="SEMILIA Admin Login"
-          fill
-          className="object-cover object-center opacity-90"
-          priority
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-black/60 to-transparent" />
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background px-5 py-16">
+      <div className="w-full max-w-lg text-center space-y-4 mb-10 md:mb-12">
+        <p className="font-sans text-xs md:text-sm uppercase tracking-[0.28em] text-primary font-semibold">
+          Semilia
+        </p>
+        <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl text-secondary leading-tight">
+          Admin
+        </h1>
+        <p className="font-sans text-lg md:text-xl text-secondary-light max-w-md mx-auto leading-relaxed">
+          Sign in to manage products, orders, and the storefront experience.
+        </p>
       </div>
-      {/* Right: Login form */}
-      <div className="flex flex-1 flex-col justify-center items-center px-6 py-12 bg-background">
-        <div className="w-full max-w-md space-y-8">
-          <h1 className="text-3xl font-heading font-bold text-center mb-6">Admin Login</h1>
-          <AdminLoginForm />
-        </div>
-      </div>
+      <AdminLoginForm />
     </div>
   );
 }

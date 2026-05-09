@@ -10,6 +10,8 @@ export interface CartItem {
   category?: string;
   selectedOptions?: Record<string, string>;
   qty: number;
+  /** Mirrors product.preorderAvailable when added — for bag UI */
+  isPreorder?: boolean;
 }
 
 interface CartContextValue {

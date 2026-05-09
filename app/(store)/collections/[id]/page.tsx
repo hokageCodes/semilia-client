@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { fetchCollectionById } from "../../../../lib/api/collections";
 import { fetchProducts, type Product } from "../../../../lib/api/products";
+import { SoldOutBanner } from "../../../../components/store/SoldOutBanner";
 // Wishlist removed
 
 const MAIN_CATS = ["Women", "Men", "Kids", "Accessories"] as const;
@@ -188,12 +189,15 @@ function CollectionProductCard({ product }: { product: Product }) {
           <div className="absolute inset-0 bg-gradient-to-br from-muted to-border" />
         )}
 
-        {/* Sale badge */}
-        {isOnSale && discount > 0 && (
-          <span className="absolute top-3 left-3 text-[9px] font-sans font-bold uppercase tracking-widest bg-primary text-secondary px-2 py-1 z-10">
-            -{discount}%
-          </span>
-        )}
+        {/* Sale + sold out */}
+        <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 items-start">
+          {isOnSale && discount > 0 && (
+            <span className="text-[9px] font-sans font-bold uppercase tracking-widest bg-primary text-secondary px-2 py-1">
+              -{discount}%
+            </span>
+          )}
+          {product.soldOut && <SoldOutBanner preorder={product.preorderAvailable} />}
+        </div>
 
         {/* Wishlist removed */}
 
@@ -215,15 +219,17 @@ function CollectionProductCard({ product }: { product: Product }) {
         <p className="font-sans text-sm font-medium text-secondary leading-snug mb-1.5 group-hover:text-primary transition-colors line-clamp-2">
           {product.name}
         </p>
-        <div className="flex items-center gap-2">
-          <span className="font-sans text-sm font-semibold text-secondary">
-            ₦{product.price.toLocaleString()}
-          </span>
-          {isOnSale && discount > 0 && (
-            <span className="font-sans text-xs text-muted-foreground line-through">
-              ₦{product.originalPrice!.toLocaleString()}
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-2">
+            <span className="font-sans text-sm font-semibold text-secondary">
+              ₦{product.price.toLocaleString()}
             </span>
-          )}
+            {isOnSale && discount > 0 && (
+              <span className="font-sans text-xs text-muted-foreground line-through">
+                ₦{product.originalPrice!.toLocaleString()}
+              </span>
+            )}
+          </div>
         </div>
       </Link>
     </div>

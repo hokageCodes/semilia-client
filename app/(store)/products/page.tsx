@@ -7,6 +7,7 @@ import Link from "next/link";
 import { SlidersHorizontal, X, ChevronDown, Loader2 } from "lucide-react";
 import { fetchProducts, type Product } from "../../../lib/api/products";
 import Breadcrumb from "../../../components/store/Breadcrumb";
+import { SoldOutBanner } from "../../../components/store/SoldOutBanner";
 import { useCurrency } from "../../../lib/CurrencyContext";
 // Wishlist removed
 
@@ -309,16 +310,19 @@ function ProductCard({ product }: { product: Product }) {
         )}
 
         {/* Badges */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+        <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10 items-start">
           {isOnSale && discount > 0 && (
             <span className="px-2 py-0.5 bg-primary text-secondary text-[9px] font-bold font-sans uppercase tracking-wider">
               -{discount}%
             </span>
           )}
-          {product.isFeatured && !isOnSale && (
-            <span className="px-2 py-0.5 bg-secondary text-white text-[9px] font-sans uppercase tracking-wider">
+          {product.isFeatured && !isOnSale && !product.soldOut && (
+            <span className="inline-block px-3 py-1.5 sm:px-3.5 sm:py-2 bg-secondary text-white text-[11px] sm:text-sm font-bold font-sans uppercase tracking-widest shadow-sm">
               Featured
             </span>
+          )}
+          {product.soldOut && (
+            <SoldOutBanner preorder={product.preorderAvailable} />
           )}
         </div>
 
@@ -355,15 +359,17 @@ function ProductCard({ product }: { product: Product }) {
         <p className="font-sans text-sm font-medium text-secondary leading-snug mb-1.5 group-hover:text-primary transition-colors line-clamp-2">
           {product.name}
         </p>
-        <div className="flex items-center gap-2">
-          <span className="font-sans text-sm font-semibold text-secondary">
-            {formatPrice(product.price)}
-          </span>
-          {isOnSale && (
-            <span className="font-sans text-xs text-muted-foreground line-through">
-              {formatPrice(product.originalPrice!)}
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-2">
+            <span className="font-sans text-sm font-semibold text-secondary">
+              {formatPrice(product.price)}
             </span>
-          )}
+            {isOnSale && (
+              <span className="font-sans text-xs text-muted-foreground line-through">
+                {formatPrice(product.originalPrice!)}
+              </span>
+            )}
+          </div>
         </div>
       </Link>
     </div>

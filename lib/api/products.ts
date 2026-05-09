@@ -14,7 +14,6 @@ export interface ProductImage {
 
 export interface VariantOption {
   value: string;
-  stock?: number;
 }
 
 export interface Variant {
@@ -30,7 +29,8 @@ export interface ProductPayload {
   brand?: string;
   price: number;
   originalPrice?: number;
-  countInStock: number;
+  soldOut?: boolean;
+  preorderAvailable?: boolean;
   category: { main: "Women" | "Men" | "Accessories" | "Kids"; sub: string };
   status?: "active" | "inactive" | "draft" | "archived";
   isFeatured?: boolean;

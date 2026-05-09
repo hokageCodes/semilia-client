@@ -189,6 +189,11 @@ export default function SearchDropdown({
                     <div className="min-w-0 flex-1">
                       <p className="text-white text-sm font-sans truncate group-hover:text-primary transition-colors">
                         {product.name}
+                        {product.soldOut && (
+                          <span className="ml-2 text-red-400 font-semibold text-[10px] uppercase tracking-wide">
+                            Sold out
+                          </span>
+                        )}
                       </p>
                       <p className="text-white/40 text-xs font-sans">
                         {product.category?.main}

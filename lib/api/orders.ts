@@ -23,6 +23,7 @@ export interface OrderItem {
   };
   quantity: number;
   price: number;
+  isPreorder?: boolean;
   variant?: Record<string, string>;
 }
 

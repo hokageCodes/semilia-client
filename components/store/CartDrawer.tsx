@@ -106,6 +106,11 @@ export default function CartDrawer() {
                       {optLabel && (
                         <p className="text-[10px] font-sans text-secondary/40 mb-2">{optLabel}</p>
                       )}
+                      {item.isPreorder && (
+                        <p className="text-[9px] font-bold font-sans uppercase tracking-widest text-primary mb-2">
+                          Pre-order
+                        </p>
+                      )}
                       <p className="font-sans text-sm font-semibold text-primary mb-3">
                         {formatPrice(item.price * item.qty)}
                       </p>

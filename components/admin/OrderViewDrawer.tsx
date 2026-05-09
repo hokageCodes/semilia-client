@@ -217,6 +217,11 @@ export default function OrderViewDrawer({ order, onClose, onUpdated }: Props) {
                     <p className="text-sm font-semibold font-sans text-secondary truncate">
                       {item.productSnapshot?.name ?? "Product"}
                     </p>
+                    {item.isPreorder && (
+                      <span className="inline-block mt-1 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/25">
+                        Pre-order
+                      </span>
+                    )}
                     <p className="text-xs text-muted-foreground font-sans">
                       Qty {item.quantity} · ₦{item.price.toLocaleString()}
                     </p>

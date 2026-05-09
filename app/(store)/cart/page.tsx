@@ -249,6 +249,11 @@ export default function CartPage() {
                         {optLabel && (
                           <p className="font-sans text-[10px] text-secondary/60 mt-1 tracking-wide">{optLabel}</p>
                         )}
+                        {item.isPreorder && (
+                          <p className="font-sans text-[9px] font-bold uppercase tracking-widest text-primary mt-1.5">
+                            Pre-order
+                          </p>
+                        )}
                       </div>
                       <button
                         onClick={() => removeItem(item.id, item.selectedOptions)}
