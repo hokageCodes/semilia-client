@@ -18,7 +18,7 @@ async function fetchMe(retries: number): Promise<{ user: { role?: string } }> {
       timeout: 20_000,
     });
     return data;
-  } catch {
+  } catch (err) {
     if (retries > 0 && typeof window !== "undefined") {
       await new Promise((r) => setTimeout(r, 350));
       const { data } = await axios.get(`${base}/api/auth/me`, {
@@ -28,7 +28,7 @@ async function fetchMe(retries: number): Promise<{ user: { role?: string } }> {
       });
       return data;
     }
-    throw firstErr;
+    throw err;
   }
 }
 
