@@ -16,6 +16,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import axios from "axios";
+import { clearAdminToken } from "../../lib/api/adminAuth";
 import { useStoreAuth } from "../../lib/StoreAuthContext";
 
 function UserProfileSection({ onLogout }: { onLogout: () => void }) {
@@ -64,7 +65,7 @@ export default function AdminSidebar() {
     } catch {
       /* still clear client */
     }
-    localStorage.removeItem("admin_token");
+    clearAdminToken();
     router.replace("/admin/login");
   }
 

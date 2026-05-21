@@ -3,11 +3,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { LucideLoader2 } from "lucide-react";
-import { loginAdmin } from "../../lib/api/auth"
+import { loginAdmin } from "../../lib/api/auth";
+import { saveAdminToken, verifyAdminSession } from "../../lib/api/adminAuth";
 import { Button } from "../../components/ui/button";
 import { Input } from "../ui/input";
+
 const schema = z.object({
   email: z.string().email({ message: "Enter a valid email address" }),
   password: z.string().min(6, { message: "Password must be at least 6 characters" }),
@@ -27,6 +30,7 @@ interface LoginResponse {
 }
 
 export default function AdminLoginForm() {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -35,12 +39,24 @@ export default function AdminLoginForm() {
 
   const mutation = useMutation<LoginResponse, Error, FormValues>({
     mutationFn: loginAdmin,
-    onSuccess: (data) => {
-      if (data.token) {
-        localStorage.setItem("admin_token", data.token);
+    onSuccess: async (data) => {
+      if (!data.token) {
+        toast.error(
+          "Login succeeded but no session token was returned. Redeploy the API or check AUTH settings.",
+        );
+        return;
       }
-      toast.success("Login successful");
-      window.location.assign("/admin/dashboard");
+
+      try {
+        await verifyAdminSession(data.token);
+        saveAdminToken(data.token);
+        toast.success("Login successful");
+        router.replace("/admin/dashboard");
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Could not verify admin session with the API";
+        toast.error(message);
+      }
     },
     onError: (err) => {
       toast.error(err.message || "Login failed");

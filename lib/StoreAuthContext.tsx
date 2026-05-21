@@ -10,7 +10,8 @@ import {
 } from "react";
 import axios from "axios";
 import { loginRequest, type AuthUser } from "./api/storeAuth";
-import { devBearerHeaders } from "./api/devBearer";
+import { ADMIN_TOKEN_KEY } from "./api/adminAuth";
+import { hydrateAuthHeaders } from "./api/devBearer";
 import { requirePublicApiUrl } from "./api/publicApiUrl";
 
 export interface StoreUser {
@@ -51,18 +52,29 @@ export function StoreAuthProvider({ children }: { children: ReactNode }) {
     async function hydrate() {
       try {
         const { data } = await axios.get(`${API_ORIGIN}/api/auth/me`, {
-          headers: devBearerHeaders("store_token"),
+          headers: hydrateAuthHeaders(),
+          withCredentials: true,
         });
         const u = data.user;
         const normalized = normalizeUser(u);
         setUser(normalized);
         localStorage.setItem(USER_KEY, JSON.stringify(normalized));
-        setToken(localStorage.getItem(TOKEN_KEY));
+        const onAdmin =
+          typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+        setToken(
+          onAdmin
+            ? localStorage.getItem(ADMIN_TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY)
+            : localStorage.getItem(TOKEN_KEY),
+        );
       } catch {
+        const onAdmin =
+          typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
-        setUser(null);
-        setToken(null);
+        if (!onAdmin) {
+          setUser(null);
+          setToken(null);
+        }
       } finally {
         setIsLoading(false);
       }
