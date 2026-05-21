@@ -3,16 +3,15 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AdminLoginForm from "../../../components/forms/AdminLoginForm";
-import { getAdminToken, verifyAdminSession } from "../../../lib/api/adminAuth";
+import { hasAdminSessionMarker, verifyAdminSession } from "../../../lib/api/adminAuth";
 
 export default function AdminLoginPage() {
   const router = useRouter();
 
   useEffect(() => {
-    const token = getAdminToken();
-    if (!token) return;
+    if (!hasAdminSessionMarker()) return;
     let cancelled = false;
-    verifyAdminSession(token)
+    verifyAdminSession()
       .then(() => {
         if (!cancelled) router.replace("/admin/dashboard");
       })

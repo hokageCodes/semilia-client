@@ -5,9 +5,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LucideLoader2 } from "lucide-react";
 import {
-  clearAdminToken,
+  clearAdminSession,
   fetchAdminMe,
-  getAdminToken,
   isAdminRole,
 } from "../../lib/api/adminAuth";
 
@@ -25,23 +24,18 @@ export default function AdminAuthGate({ children }: { children: ReactNode }) {
     (async () => {
       setError(null);
 
-      if (!getAdminToken()) {
-        if (!cancelled) router.replace("/admin/login");
-        return;
-      }
-
       try {
         const data = await fetchAdminMe({ retries: 1 });
         if (cancelled) return;
         if (!isAdminRole(data.user?.role)) {
-          clearAdminToken();
+          clearAdminSession();
           router.replace("/admin/login");
           return;
         }
         setAllowed(true);
       } catch (err) {
         if (cancelled) return;
-        clearAdminToken();
+        clearAdminSession();
         const msg =
           err && typeof err === "object" && "response" in err
             ? (err as { response?: { data?: { message?: string }; status?: number } }).response
@@ -64,7 +58,7 @@ export default function AdminAuthGate({ children }: { children: ReactNode }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background px-6">
         <LucideLoader2 className="h-10 w-10 animate-spin text-primary" aria-hidden />
-        <p className="mt-4 font-sans text-sm text-muted-foreground tracking-wide">
+        <p className="mt-4 font-sans text-sm text-muted-foreground tracking-wide text-center max-w-sm">
           {error ? error : "Loading admin…"}
         </p>
       </div>

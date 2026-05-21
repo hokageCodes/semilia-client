@@ -3,6 +3,8 @@ import { devBearerHeaders } from "./devBearer";
 import { requirePublicApiUrl } from "./publicApiUrl";
 
 export const ADMIN_TOKEN_KEY = "admin_token";
+/** Set when /me works via httpOnly cookie only (no JWT in login JSON). */
+export const ADMIN_COOKIE_SESSION_KEY = "admin_cookie_session";
 
 export function isAdminRole(role: unknown): boolean {
   return String(role ?? "")
@@ -15,12 +17,23 @@ export function getAdminToken(): string | null {
   return localStorage.getItem(ADMIN_TOKEN_KEY);
 }
 
-export function saveAdminToken(token: string): void {
-  localStorage.setItem(ADMIN_TOKEN_KEY, token);
+export function hasAdminSessionMarker(): boolean {
+  if (typeof window === "undefined") return false;
+  return !!(getAdminToken() || sessionStorage.getItem(ADMIN_COOKIE_SESSION_KEY));
 }
 
-export function clearAdminToken(): void {
+export function saveAdminToken(token: string): void {
+  localStorage.setItem(ADMIN_TOKEN_KEY, token);
+  sessionStorage.removeItem(ADMIN_COOKIE_SESSION_KEY);
+}
+
+export function setAdminCookieSession(): void {
+  sessionStorage.setItem(ADMIN_COOKIE_SESSION_KEY, "1");
+}
+
+export function clearAdminSession(): void {
   localStorage.removeItem(ADMIN_TOKEN_KEY);
+  sessionStorage.removeItem(ADMIN_COOKIE_SESSION_KEY);
 }
 
 export type AdminMeUser = {
@@ -30,16 +43,19 @@ export type AdminMeUser = {
   role: string;
 };
 
+function authHeaders(explicitToken?: string): Record<string, string> {
+  const token = explicitToken ?? getAdminToken();
+  if (token) return { Authorization: `Bearer ${token}` };
+  return devBearerHeaders(ADMIN_TOKEN_KEY);
+}
+
 /** Verify admin JWT with the API. Pass token when it was just issued (before localStorage). */
 export async function fetchAdminMe(options?: {
   token?: string;
   retries?: number;
 }): Promise<{ user: AdminMeUser }> {
   const base = requirePublicApiUrl();
-  const token = options?.token ?? getAdminToken();
-  const headers = token
-    ? { Authorization: `Bearer ${token}` }
-    : devBearerHeaders(ADMIN_TOKEN_KEY);
+  const headers = authHeaders(options?.token);
   const retries = options?.retries ?? 1;
 
   try {

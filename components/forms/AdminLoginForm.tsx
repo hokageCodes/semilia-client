@@ -6,8 +6,12 @@ import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { LucideLoader2 } from "lucide-react";
-import { loginAdmin } from "../../lib/api/auth";
-import { saveAdminToken, verifyAdminSession } from "../../lib/api/adminAuth";
+import { loginAdmin, type AdminLoginResult } from "../../lib/api/auth";
+import {
+  saveAdminToken,
+  setAdminCookieSession,
+  verifyAdminSession,
+} from "../../lib/api/adminAuth";
 import { Button } from "../../components/ui/button";
 import { Input } from "../ui/input";
 
@@ -18,17 +22,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
-interface LoginResponse {
-  token?: string;
-  user: {
-    _id: string;
-    name: string;
-    email: string;
-    role: string;
-  };
-  message?: string;
-}
-
 export default function AdminLoginForm() {
   const router = useRouter();
   const {
@@ -37,25 +30,30 @@ export default function AdminLoginForm() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
-  const mutation = useMutation<LoginResponse, Error, FormValues>({
+  const mutation = useMutation<AdminLoginResult, Error, FormValues>({
     mutationFn: loginAdmin,
     onSuccess: async (data) => {
-      if (!data.token) {
-        toast.error(
-          "Login succeeded but no session token was returned. Redeploy the API or check AUTH settings.",
-        );
-        return;
-      }
-
       try {
-        await verifyAdminSession(data.token);
-        saveAdminToken(data.token);
+        if (data.token) {
+          await verifyAdminSession(data.token);
+          saveAdminToken(data.token);
+        } else {
+          // API omitted JWT in JSON (e.g. AUTH_OMIT_JWT_BODY on an old deploy) — try httpOnly cookie from login response
+          await verifyAdminSession();
+          setAdminCookieSession();
+        }
         toast.success("Login successful");
         router.replace("/admin/dashboard");
       } catch (err) {
         const message =
           err instanceof Error ? err.message : "Could not verify admin session with the API";
-        toast.error(message);
+        if (!data.token) {
+          toast.error(
+            `${message} The API did not return a session token — remove AUTH_OMIT_JWT_BODY on the API Vercel project and redeploy the server.`,
+          );
+        } else {
+          toast.error(message);
+        }
       }
     },
     onError: (err) => {
