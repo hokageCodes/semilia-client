@@ -67,8 +67,8 @@ export default function LogbookFormPage({ entry }: { entry?: LogbookEntry }) {
       toast.success(isEdit ? "Entry updated" : "Entry created");
       router.push("/admin/logbook");
     },
-    onError: (err: any) => {
-      toast.error(err?.response?.data?.message || "Save failed");
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Save failed");
     },
   });
 
@@ -87,27 +87,27 @@ export default function LogbookFormPage({ entry }: { entry?: LogbookEntry }) {
   const isPending = saveMutation.status === "pending";
 
   return (
-    <div className="p-8 max-w-xl">
-      {/* Header */}
-      <div className="flex items-center gap-4 mb-8">
+    <div className="w-full min-w-0 max-w-xl">
+      <div className="mb-6 flex items-center gap-3 sm:mb-8 sm:gap-4">
         <Link
           href="/admin/logbook"
-          className="w-9 h-9 flex items-center justify-center rounded-md border border-border text-muted-foreground hover:text-secondary hover:bg-muted transition-colors"
+          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-secondary"
+          aria-label="Back to logbook"
         >
           <ArrowLeft size={16} />
         </Link>
-        <div>
-          <h1 className="font-heading text-3xl font-bold text-secondary">
-            {isEdit ? "Edit Entry" : "New Entry"}
+        <div className="min-w-0">
+          <h1 className="font-heading text-2xl font-bold text-secondary sm:text-3xl">
+            {isEdit ? "Edit entry" : "New entry"}
           </h1>
-          <p className="text-sm text-muted-foreground font-sans mt-0.5">
+          <p className="mt-0.5 truncate text-sm font-sans text-muted-foreground">
             {isEdit ? `Editing "${entry!.caption}"` : "Add a new logbook entry"}
           </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="bg-white rounded-xl border border-border shadow-card p-6 space-y-5">
+        <div className="space-y-5 rounded-xl border border-border bg-white p-4 shadow-card sm:p-6">
 
           {/* Image upload */}
           <div>
@@ -201,17 +201,17 @@ export default function LogbookFormPage({ entry }: { entry?: LogbookEntry }) {
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
           <Link
             href="/admin/logbook"
-            className="px-5 py-2.5 rounded-md border border-border text-sm font-semibold font-sans text-secondary hover:bg-muted transition-colors"
+            className="rounded-md border border-border px-5 py-2.5 text-center text-sm font-semibold font-sans text-secondary transition-colors hover:bg-muted"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={isPending}
-            className="flex items-center gap-2 px-6 py-2.5 bg-primary text-secondary rounded-md text-sm font-semibold font-sans hover:bg-primary-dark transition-colors shadow-gold disabled:opacity-60"
+            className="flex items-center justify-center gap-2 rounded-md bg-primary px-6 py-2.5 text-sm font-semibold font-sans text-secondary shadow-gold transition-colors hover:bg-primary-dark disabled:opacity-60 sm:flex-1 sm:max-w-xs"
           >
             {isPending && <Loader2 size={14} className="animate-spin" />}
             {isEdit ? "Save Changes" : "Create Entry"}

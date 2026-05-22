@@ -9,7 +9,7 @@ export default function EditCollectionPage() {
   const params = useParams<{ id: string }>();
   const id = params?.id;
 
-  const { data: collection, isLoading, isError } = useQuery({
+  const { data: collection, isLoading, isError, error } = useQuery({
     queryKey: ["collection", id],
     queryFn: () => id ? fetchCollectionById(id) : Promise.reject("No id"),
     enabled: !!id,
@@ -25,8 +25,10 @@ export default function EditCollectionPage() {
 
   if (isError || !collection) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <p className="text-sm text-muted-foreground font-sans">Collection not found.</p>
+      <div className="flex min-h-[40vh] flex-col items-center justify-center px-2 text-center sm:min-h-[60vh]">
+        <p className="text-sm font-sans text-destructive">
+          {error instanceof Error ? error.message : "Collection not found."}
+        </p>
       </div>
     );
   }

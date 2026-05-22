@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { fetchOrders } from "../../../../lib/api/orders";
-import { fetchProducts } from "../../../../lib/api/products";
+import { fetchAdminProducts } from "../../../../lib/api/products";
 import { fetchCustomers } from "../../../../lib/api/customers";
 import type { Order } from "../../../../lib/api/orders";
 import type { Product } from "../../../../lib/api/products";
@@ -29,7 +29,7 @@ export default function AdminDashboardPage() {
       try {
         const [ordersRes, productsRes, customersRes] = await Promise.all([
           fetchOrders({ limit: 5 }),
-          fetchProducts({ limit: 5 }),
+          fetchAdminProducts({ limit: 5 }),
           fetchCustomers({ limit: 5 }),
         ]);
         setOrders(ordersRes.orders || []);
@@ -50,7 +50,7 @@ export default function AdminDashboardPage() {
   }, []);
 
   return (
-    <div className="py-6 px-2 md:px-6 lg:px-8 w-full">
+    <div className="w-full min-w-0">
       <h1 className="font-heading text-3xl font-bold text-secondary mb-1">Dashboard</h1>
       <p className="text-sm text-muted-foreground font-sans mb-6">Welcome back to Semilia Luxury Admin.</p>
 

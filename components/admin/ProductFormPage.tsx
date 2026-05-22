@@ -124,8 +124,8 @@ export default function ProductFormPage({ product }: Props) {
       toast.success(product ? "Product updated" : "Product published");
       router.push("/admin/products");
     },
-    onError: (err: any) => {
-      toast.error(err?.response?.data?.message || err.message || "Something went wrong");
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Something went wrong");
     },
   });
 
@@ -254,44 +254,50 @@ export default function ProductFormPage({ product }: Props) {
   const isPending = mutation.status === "pending";
 
   return (
-    <div className="min-h-full bg-background">
+    <div className="w-full min-w-0">
       {/* Top bar */}
-      <div className="bg-white border-b border-border px-8 py-4 flex items-center justify-between sticky top-16 z-30">
-        <div className="flex items-center gap-4">
-          <Link
-            href="/admin/products"
-            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-secondary font-sans transition-colors"
-          >
-            <ArrowLeft size={13} />
-            Back to Product List
-          </Link>
-          <span className="text-border">|</span>
-          <h1 className="font-heading text-xl font-bold text-secondary">
-            {product ? "Edit Product" : "Add New Product"}
-          </h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/admin/products"
-            className="px-4 py-2 rounded-md border border-border text-sm font-semibold font-sans text-secondary hover:bg-muted transition-colors"
-          >
-            Discard Changes
-          </Link>
-          <button
-            onClick={handlePublish}
-            disabled={isPending}
-            className="px-5 py-2 rounded-md bg-primary text-secondary text-sm font-semibold font-sans hover:bg-primary-dark transition-colors shadow-gold flex items-center gap-2 disabled:opacity-60"
-          >
-            {isPending && <Loader2 size={14} className="animate-spin" />}
-            {product ? "Save Changes" : "Publish Product"}
-          </button>
+      <div className="sticky top-0 z-20 -mx-2 border-b border-border bg-white/95 px-2 py-3 backdrop-blur-sm sm:static sm:mx-0 sm:rounded-xl sm:border sm:bg-white sm:px-4 sm:py-4 sm:shadow-card">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+            <Link
+              href="/admin/products"
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-secondary sm:h-auto sm:w-auto sm:border-0"
+              aria-label="Back to products"
+            >
+              <ArrowLeft size={16} className="sm:hidden" />
+              <span className="hidden items-center gap-1.5 text-xs font-sans text-muted-foreground transition-colors hover:text-secondary sm:flex">
+                <ArrowLeft size={13} />
+                Back
+              </span>
+            </Link>
+            <h1 className="truncate font-heading text-lg font-bold text-secondary sm:text-xl">
+              {product ? "Edit product" : "Add product"}
+            </h1>
+          </div>
+          <div className="flex gap-2 sm:gap-3">
+            <Link
+              href="/admin/products"
+              className="flex flex-1 items-center justify-center rounded-md border border-border px-3 py-2 text-center text-sm font-semibold font-sans text-secondary transition-colors hover:bg-muted sm:flex-none sm:px-4"
+            >
+              Discard
+            </Link>
+            <button
+              type="button"
+              onClick={handlePublish}
+              disabled={isPending}
+              className="flex flex-1 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold font-sans text-secondary shadow-gold transition-colors hover:bg-primary-dark disabled:opacity-60 sm:flex-none sm:px-5"
+            >
+              {isPending && <Loader2 size={14} className="animate-spin" />}
+              {product ? "Save" : "Publish"}
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Body */}
-      <div className="px-8 py-8 grid grid-cols-3 gap-6 max-w-6xl">
-        {/* LEFT COLUMN */}
-        <div className="col-span-2 space-y-6">
+      <div className="mt-6 grid w-full max-w-6xl grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+        {/* Main column */}
+        <div className="space-y-6 lg:col-span-2">
 
           {/* General Information */}
           <Card title="General Information">
@@ -305,14 +311,18 @@ export default function ProductFormPage({ product }: Props) {
             </Field>
 
             <Field label="URL Slug">
-              <div className="flex items-center rounded-md border border-border overflow-hidden focus-within:ring-2 focus-within:ring-primary/40 focus-within:border-primary transition">
-                <span className="px-3 h-9 flex items-center bg-muted border-r border-border text-xs text-muted-foreground font-sans whitespace-nowrap">
+              <p className="mb-1 text-[10px] font-sans text-muted-foreground sm:hidden">semilia.com/p/</p>
+              <div className="flex min-w-0 flex-col overflow-hidden rounded-md border border-border transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40 sm:flex-row sm:items-center">
+                <span className="hidden h-9 items-center border-r border-border bg-muted px-3 text-xs font-sans text-muted-foreground sm:flex sm:whitespace-nowrap">
                   semilia.com/p/
                 </span>
                 <input
                   value={form.slug}
-                  onChange={(e) => { setSlugManual(true); set("slug", e.target.value); }}
-                  className="flex-1 h-9 px-3 text-sm font-sans text-secondary bg-white focus:outline-none"
+                  onChange={(e) => {
+                    setSlugManual(true);
+                    set("slug", e.target.value);
+                  }}
+                  className="min-w-0 flex-1 bg-white px-3 py-2.5 text-sm font-sans text-secondary focus:outline-none sm:h-9 sm:py-0"
                 />
               </div>
             </Field>
@@ -397,50 +407,34 @@ export default function ProductFormPage({ product }: Props) {
                       </button>
                     </div>
 
-                    {/* Options table */}
-                    <div className="rounded-md border border-border overflow-hidden">
-                      <table className="w-full">
-                        <thead>
-                          <tr className="bg-muted/40 border-b border-border">
-                            <th className="text-left px-4 py-2.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Value</th>
-                            <th className="w-10" />
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {variant.options.map((opt, oi) => (
-                            <tr key={oi} className="border-b border-border last:border-0">
-                              <td className="px-4 py-2.5">
-                                <input
-                                  value={opt.value}
-                                  onChange={(e) => updateOption(vi, oi, e.target.value)}
-                                  placeholder="e.g. Black / Small"
-                                  className="w-full h-8 px-2 rounded bg-white border border-border text-sm font-sans text-secondary focus:outline-none focus:ring-1 focus:ring-primary/40 focus:border-primary transition"
-                                />
-                              </td>
-                              <td className="px-2 py-2.5 text-center">
-                                {variant.options.length > 1 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => removeOption(vi, oi)}
-                                    className="text-muted-foreground hover:text-destructive transition-colors"
-                                  >
-                                    <X size={13} />
-                                  </button>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                      <div className="px-4 py-2.5 border-t border-border">
-                        <button
-                          type="button"
-                          onClick={() => addOption(vi)}
-                          className="text-xs font-semibold text-primary hover:text-primary-dark flex items-center gap-1 transition-colors"
-                        >
-                          <Plus size={12} /> Add row
-                        </button>
-                      </div>
+                    <div className="space-y-2 rounded-md border border-border p-3">
+                      {variant.options.map((opt, oi) => (
+                        <div key={oi} className="flex items-center gap-2">
+                          <input
+                            value={opt.value}
+                            onChange={(e) => updateOption(vi, oi, e.target.value)}
+                            placeholder="e.g. Black / Small"
+                            className="min-w-0 flex-1 rounded-md border border-border bg-white px-3 py-2 text-sm font-sans text-secondary transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+                          />
+                          {variant.options.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeOption(vi, oi)}
+                              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                              aria-label="Remove option"
+                            >
+                              <X size={14} />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => addOption(vi)}
+                        className="flex items-center gap-1 text-xs font-semibold text-primary transition-colors hover:text-primary-dark"
+                      >
+                        <Plus size={12} /> Add option
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -472,7 +466,7 @@ export default function ProductFormPage({ product }: Props) {
               </button>
             </div>
 
-            <div className="pt-4 border-t border-border mt-4 grid grid-cols-2 gap-4">
+            <div className="mt-4 grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2">
               <Field label="SEO Title">
                 <input
                   value={form.metaTitle}
@@ -493,8 +487,8 @@ export default function ProductFormPage({ product }: Props) {
           </Card>
         </div>
 
-        {/* RIGHT COLUMN */}
-        <div className="space-y-6">
+        {/* Sidebar */}
+        <div className="space-y-6 lg:col-span-1">
 
           {/* Pricing */}
           <Card title="Pricing">
@@ -658,30 +652,34 @@ export default function ProductFormPage({ product }: Props) {
             </button>
 
             {/* Additional images grid */}
-            <div className="grid grid-cols-4 gap-2 mt-3">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
               {form.images.map((img, i) => (
-                <div key={i} className="relative group aspect-square rounded-md overflow-hidden border border-border bg-muted">
-                  <Image src={img.url} alt="" fill className="object-cover" sizes="96px" />
+                <div
+                  key={i}
+                  className="group relative aspect-square overflow-hidden rounded-md border border-border bg-muted"
+                >
+                  <Image src={img.url} alt="" fill className="object-cover" sizes="(max-width: 640px) 50vw, 96px" />
                   <button
                     type="button"
                     onClick={() => removeImage(i)}
-                    className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
+                    aria-label="Remove image"
                   >
                     <Trash2 size={13} className="text-white" />
                   </button>
                 </div>
               ))}
-              {form.images.length < 10 &&
-                Array.from({ length: Math.min(4 - form.images.length, 4) }).map((_, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => fileRef.current?.click()}
-                    className="aspect-square rounded-md border-2 border-dashed border-border hover:border-primary flex items-center justify-center text-muted-foreground hover:text-primary transition-colors"
-                  >
-                    <Plus size={16} />
-                  </button>
-                ))}
+              {form.images.length < 10 && (
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={uploading}
+                  className="flex aspect-square items-center justify-center rounded-md border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+                  aria-label="Add image"
+                >
+                  <Plus size={16} />
+                </button>
+              )}
             </div>
 
             <input
@@ -695,6 +693,7 @@ export default function ProductFormPage({ product }: Props) {
           </Card>
         </div>
       </div>
+      <div className="h-6 sm:h-0" aria-hidden />
     </div>
   );
 }
@@ -711,8 +710,8 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-xl border border-border shadow-card p-6 space-y-5">
-      <div className="flex items-center justify-between">
+    <div className="space-y-5 rounded-xl border border-border bg-white p-4 shadow-card sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading text-base font-bold text-secondary">{title}</h2>
         {action}
       </div>
@@ -733,4 +732,4 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 const inputCls =
-  "w-full h-9 px-3 rounded-md bg-white border border-border text-sm font-sans text-secondary placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition";
+  "w-full min-w-0 h-10 sm:h-9 px-3 rounded-md bg-white border border-border text-sm font-sans text-secondary placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition";

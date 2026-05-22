@@ -71,8 +71,8 @@ export default function OrderViewDrawer({ order, onClose, onUpdated }: Props) {
       toast.success("Order updated");
       applyUpdated(updated);
     },
-    onError: (err: any) => {
-      toast.error(err?.response?.data?.message || "Update failed");
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Update failed");
     },
   });
 
@@ -84,8 +84,8 @@ export default function OrderViewDrawer({ order, onClose, onUpdated }: Props) {
       setShippingFeeInput("");
       applyUpdated(updated);
     },
-    onError: (err: any) => {
-      toast.error(err?.response?.data?.message || "Failed to set shipping fee");
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Failed to set shipping fee");
     },
   });
 
@@ -94,12 +94,10 @@ export default function OrderViewDrawer({ order, onClose, onUpdated }: Props) {
   const shortOrderNumber = order.orderNumber;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-end">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
+    <div className="fixed inset-0 z-[60] flex items-end justify-end sm:items-stretch">
+      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} aria-hidden />
 
-      {/* Drawer */}
-      <div className="relative z-10 w-full max-w-md h-screen bg-white shadow-luxury flex flex-col overflow-hidden">
+      <div className="relative z-10 flex h-[92dvh] w-full max-h-screen flex-col overflow-hidden bg-white shadow-luxury sm:h-screen sm:max-w-lg">
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-border flex-shrink-0">

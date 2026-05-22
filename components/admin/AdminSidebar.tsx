@@ -1,4 +1,5 @@
 "use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -7,13 +8,12 @@ import {
   ShoppingBag,
   ClipboardList,
   Users,
-  BarChart2,
   Mail,
   Coins,
-  Settings,
   LogOut,
   Layers,
   BookOpen,
+  X,
 } from "lucide-react";
 import axios from "axios";
 import { clearAdminSession } from "../../lib/api/adminAuth";
@@ -30,12 +30,16 @@ function UserProfileSection({ onLogout }: { onLogout: () => void }) {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-sans font-semibold text-secondary truncate">{user?.name || "Admin"}</p>
-          <p className="text-[10px] font-sans text-muted-foreground tracking-widest uppercase truncate">{user?.role || "Director"}</p>
+          <p className="text-[10px] font-sans text-muted-foreground tracking-widest uppercase truncate">
+            {user?.role || "Director"}
+          </p>
         </div>
         <button
+          type="button"
           onClick={onLogout}
-          className="text-muted-foreground hover:text-destructive transition-colors duration-200 flex-shrink-0"
+          className="text-muted-foreground hover:text-destructive transition-colors duration-200 flex-shrink-0 p-1"
           title="Logout"
+          aria-label="Log out"
         >
           <LogOut size={16} />
         </button>
@@ -55,7 +59,12 @@ const navItems = [
   { label: "FX Rates", href: "/admin/fx-rates", icon: Coins },
 ];
 
-export default function AdminSidebar() {
+type AdminSidebarProps = {
+  open: boolean;
+  onClose: () => void;
+};
+
+export default function AdminSidebar({ open, onClose }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -70,42 +79,64 @@ export default function AdminSidebar() {
   }
 
   return (
-    <aside className="flex flex-col h-screen w-64 bg-white border-r border-border fixed left-0 top-0 z-50 shadow-card">
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-6 py-7 border-b border-border">
-        <div className="w-10 h-10 rounded-md bg-primary flex items-center justify-center flex-shrink-0 overflow-hidden">
-          <Image
-            src="/semilia-logo-nobg.png"
-            alt="Semilia"
-            width={32}
-            height={32}
-            className="object-contain"
-          />
+    <aside
+      id="admin-sidebar"
+      aria-label="Admin navigation"
+      className={`
+        fixed inset-y-0 left-0 z-50 flex w-[min(17rem,88vw)] max-w-[17rem] flex-col
+        border-r border-border bg-white shadow-card
+        transition-transform duration-200 ease-out
+        lg:z-40 lg:w-64 lg:max-w-none lg:translate-x-0
+        ${open ? "translate-x-0" : "-translate-x-full"}
+      `}
+    >
+      {/* Logo + mobile close */}
+      <div className="flex items-center gap-3 border-b border-border px-4 py-5 sm:px-6 sm:py-6">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-md bg-primary">
+            <Image
+              src="/semilia-logo-nobg.png"
+              alt="Semilia"
+              width={32}
+              height={32}
+              className="object-contain"
+            />
+          </div>
+          <div className="min-w-0 leading-tight">
+            <p className="truncate font-heading text-base font-bold uppercase tracking-wider text-secondary">
+              Semilia
+            </p>
+            <p className="text-[10px] font-sans font-semibold uppercase tracking-[0.18em] text-primary">
+              Luxury Admin
+            </p>
+          </div>
         </div>
-        <div className="leading-tight">
-          <p className="font-heading text-base font-bold text-secondary tracking-wider uppercase">
-            Semilia
-          </p>
-          <p className="text-[10px] font-sans text-primary font-semibold tracking-[0.18em] uppercase">
-            Luxury Admin
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex-shrink-0 rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-secondary lg:hidden"
+          aria-label="Close menu"
+        >
+          <X size={20} />
+        </button>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4 sm:py-6">
         {navItems.map(({ label, href, icon: Icon }) => {
           const active = pathname === href || (pathname && pathname.startsWith(href + "/"));
           return (
             <Link
               key={href}
               href={href}
+              onClick={onClose}
               className={`
-                flex items-center gap-3 px-4 py-3 rounded-md text-sm font-sans font-medium
-                transition-all duration-200 group relative
-                ${active
-                  ? "bg-primary/10 text-primary border-l-[3px] border-primary pl-[13px]"
-                  : "text-secondary-light hover:bg-muted hover:text-secondary border-l-[3px] border-transparent pl-[13px]"
+                group relative flex items-center gap-3 rounded-md px-4 py-3 text-sm font-sans font-medium
+                transition-all duration-200
+                ${
+                  active
+                    ? "border-l-[3px] border-primary bg-primary/10 pl-[13px] text-primary"
+                    : "border-l-[3px] border-transparent pl-[13px] text-secondary-light hover:bg-muted hover:text-secondary"
                 }
               `}
             >
@@ -119,13 +150,9 @@ export default function AdminSidebar() {
             </Link>
           );
         })}
-
-        {/* Divider removed, Settings link removed */}
       </nav>
 
-      {/* User profile + logout */}
       <UserProfileSection onLogout={handleLogout} />
-
     </aside>
   );
 }

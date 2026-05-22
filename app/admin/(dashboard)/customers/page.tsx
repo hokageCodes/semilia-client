@@ -1,12 +1,24 @@
 "use client";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Eye, Trash2, ChevronLeft, ChevronRight, Loader2, AlertTriangle, Search, ShieldCheck, User } from "lucide-react";
+import {
+  Eye,
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  AlertTriangle,
+  Search,
+  ShieldCheck,
+  User,
+  Users,
+} from "lucide-react";
 import { toast } from "react-toastify";
 import { fetchCustomers, deleteCustomer, type Customer } from "../../../../lib/api/customers";
 import CustomerViewDrawer from "../../../../components/admin/CustomerViewDrawer";
 
-const LIMIT = 15;
+const LIMIT = 10;
 
 function Avatar({ name }: { name: string }) {
   const initials = name
@@ -16,8 +28,127 @@ function Avatar({ name }: { name: string }) {
     .join("")
     .toUpperCase();
   return (
-    <div className="w-9 h-9 rounded-full bg-primary/15 flex items-center justify-center flex-shrink-0">
+    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary/15">
       <span className="text-xs font-bold font-sans text-primary">{initials}</span>
+    </div>
+  );
+}
+
+function RoleBadge({ role }: { role: Customer["role"] }) {
+  return role === "admin" ? (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold font-sans text-primary">
+      <ShieldCheck size={10} className="flex-shrink-0" />
+      Admin
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-1 text-[11px] font-semibold font-sans text-muted-foreground">
+      <User size={10} className="flex-shrink-0" />
+      Customer
+    </span>
+  );
+}
+
+function formatDate(iso?: string) {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function CustomerCard({
+  customer,
+  onView,
+  onDelete,
+}: {
+  customer: Customer;
+  onView: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <article className="rounded-xl border border-border bg-white p-4 shadow-card">
+      <div className="flex items-start gap-3">
+        <Avatar name={customer.name} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold font-sans text-secondary">{customer.name}</p>
+          <p className="mt-0.5 break-all text-xs font-sans text-muted-foreground">{customer.email}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <RoleBadge role={customer.role} />
+            <span className="text-[11px] font-sans text-muted-foreground">
+              {customer.addresses?.length ?? 0} address{(customer.addresses?.length ?? 0) !== 1 ? "es" : ""}
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs font-sans text-muted-foreground">Joined {formatDate(customer.createdAt)}</p>
+        </div>
+      </div>
+      <div className="mt-4 flex gap-2 border-t border-border pt-3">
+        <button
+          type="button"
+          onClick={onView}
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-border py-2 text-xs font-semibold font-sans text-secondary transition-colors hover:bg-muted"
+        >
+          <Eye size={14} />
+          View
+        </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+          aria-label={`Delete ${customer.name}`}
+        >
+          <Trash2 size={16} />
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function PaginationBar({
+  page,
+  totalPages,
+  total,
+  filtered,
+  onPrev,
+  onNext,
+}: {
+  page: number;
+  totalPages: number;
+  total: number;
+  filtered: boolean;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  if (totalPages <= 1) return null;
+  return (
+    <div className="flex flex-col gap-3 border-t border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <p className="text-center text-xs font-sans text-muted-foreground sm:text-left">
+        Page {page} of {totalPages}
+        {filtered ? ` · ${total} matching` : ""}
+      </p>
+      <div className="flex items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={onPrev}
+          disabled={page === 1}
+          className="flex h-9 min-w-[2.25rem] items-center justify-center rounded-md border border-border text-secondary transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+          aria-label="Previous page"
+        >
+          <ChevronLeft size={16} />
+        </button>
+        <span className="min-w-[4rem] text-center text-xs font-sans font-medium text-secondary">
+          {page} / {totalPages}
+        </span>
+        <button
+          type="button"
+          onClick={onNext}
+          disabled={page === totalPages}
+          className="flex h-9 min-w-[2.25rem] items-center justify-center rounded-md border border-border text-secondary transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+          aria-label="Next page"
+        >
+          <ChevronRight size={16} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -31,7 +162,7 @@ export default function AdminCustomersPage() {
   const [viewCustomer, setViewCustomer] = useState<Customer | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Customer | null>(null);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, error, isFetching } = useQuery({
     queryKey: ["admin-customers", page, search, roleFilter],
     queryFn: () =>
       fetchCustomers({
@@ -40,6 +171,7 @@ export default function AdminCustomersPage() {
         search: search || undefined,
         role: roleFilter || undefined,
       }),
+    retry: 1,
   });
 
   const deleteMutation = useMutation({
@@ -49,201 +181,280 @@ export default function AdminCustomersPage() {
       toast.success("Customer deleted");
       setDeleteTarget(null);
     },
-    onError: (err: any) => {
-      toast.error(err?.response?.data?.message || "Delete failed");
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : "Delete failed");
       setDeleteTarget(null);
     },
   });
 
   const customers = data?.customers ?? [];
   const totalPages = data?.totalPages ?? 1;
-  const total = data?.total ?? 0;
+  const filteredTotal = data?.total ?? 0;
+  const stats = data?.stats ?? { total: 0, users: 0, admins: 0 };
+  const hasFilters = Boolean(search || roleFilter);
+  const errorMessage =
+    error instanceof Error ? error.message : "Failed to load customers.";
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
-    setSearch(searchInput);
+    setSearch(searchInput.trim());
     setPage(1);
   }
 
+  function clearFilters() {
+    setSearch("");
+    setSearchInput("");
+    setRoleFilter("");
+    setPage(1);
+  }
+
+  const statCards = [
+    { label: "All accounts", value: stats.total, icon: Users, color: "text-secondary" },
+    { label: "Customers", value: stats.users, icon: User, color: "text-secondary" },
+    { label: "Admins", value: stats.admins, icon: ShieldCheck, color: "text-primary" },
+  ];
+
   return (
-    <div className="p-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="font-heading text-3xl font-bold text-secondary">Customers</h1>
-        <p className="text-sm text-muted-foreground font-sans mt-0.5">
-          {total} customer{total !== 1 ? "s" : ""} registered
+    <div className="w-full min-w-0 space-y-6 sm:space-y-8">
+      <div>
+        <h1 className="font-heading text-2xl font-bold text-secondary sm:text-3xl">Customers</h1>
+        <p className="mt-0.5 text-sm font-sans text-muted-foreground">
+          {hasFilters
+            ? `${filteredTotal} match${filteredTotal !== 1 ? "es" : ""} your filters`
+            : `${stats.total} account${stats.total !== 1 ? "s" : ""} registered`}
         </p>
       </div>
 
-      {/* Filters */}
-      <div className="flex items-center gap-4 mb-6">
-        <form onSubmit={handleSearch} className="relative flex-1 max-w-xs">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        {statCards.map(({ label, value, icon: Icon, color }) => (
+          <div
+            key={label}
+            className="flex items-center gap-4 rounded-xl border border-border bg-white px-4 py-4 shadow-card sm:px-5"
+          >
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-muted">
+              <Icon size={18} className={color} />
+            </div>
+            <div className="min-w-0">
+              <p className="mb-0.5 text-[10px] font-sans uppercase tracking-widest text-muted-foreground sm:text-xs">
+                {label}
+              </p>
+              <p className="font-heading text-xl font-bold text-secondary sm:text-2xl">
+                {isLoading ? "—" : value.toLocaleString()}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-stretch">
+        <form onSubmit={handleSearch} className="relative w-full sm:max-w-md sm:flex-1">
+          <Search
+            size={14}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
           <input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search name or email..."
-            className="w-full h-9 pl-9 pr-4 rounded-md bg-white border border-border text-sm font-sans text-secondary placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition"
+            className="h-10 w-full rounded-md border border-border bg-white pl-9 pr-4 text-sm font-sans text-secondary placeholder:text-muted-foreground transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+            aria-label="Search customers"
           />
         </form>
 
         <select
           value={roleFilter}
-          onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
-          className="h-9 px-3 rounded-md bg-white border border-border text-sm font-sans text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition"
+          onChange={(e) => {
+            setRoleFilter(e.target.value);
+            setPage(1);
+          }}
+          className="h-10 w-full rounded-md border border-border bg-white px-3 text-sm font-sans text-secondary transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40 sm:w-auto sm:min-w-[10rem]"
+          aria-label="Filter by role"
         >
-          <option value="">All Roles</option>
+          <option value="">All roles</option>
           <option value="user">Customer</option>
           <option value="admin">Admin</option>
         </select>
 
-        {(search || roleFilter) && (
+        {hasFilters && (
           <button
-            onClick={() => { setSearch(""); setSearchInput(""); setRoleFilter(""); setPage(1); }}
-            className="text-xs text-muted-foreground hover:text-secondary underline font-sans transition-colors"
+            type="button"
+            onClick={clearFilters}
+            className="h-10 text-sm font-sans text-muted-foreground underline transition-colors hover:text-secondary sm:self-center"
           >
             Clear filters
           </button>
         )}
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-xl border border-border shadow-card overflow-hidden">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-border bg-muted/40">
-              <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Customer</th>
-              <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Email</th>
-              <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Role</th>
-              <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Addresses</th>
-              <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Joined</th>
-              <th className="text-right px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading && (
-              <tr>
-                <td colSpan={6} className="py-20 text-center">
-                  <Loader2 size={28} className="animate-spin text-primary mx-auto" />
-                </td>
-              </tr>
-            )}
-            {isError && (
-              <tr>
-                <td colSpan={6} className="py-16 text-center">
-                  <p className="text-sm text-muted-foreground font-sans">Failed to load customers.</p>
-                </td>
-              </tr>
-            )}
-            {!isLoading && !isError && customers.length === 0 && (
-              <tr>
-                <td colSpan={6} className="py-20 text-center">
-                  <p className="text-sm text-muted-foreground font-sans">No customers found.</p>
-                </td>
-              </tr>
-            )}
-            {customers.map((c) => (
-              <tr
-                key={c._id}
-                className="border-b border-border last:border-0 hover:bg-muted/20 transition-colors"
-              >
-                {/* Name */}
-                <td className="px-5 py-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar name={c.name} />
-                    <p className="text-sm font-semibold font-sans text-secondary">{c.name}</p>
-                  </div>
-                </td>
+      {isFetching && !isLoading && (
+        <p className="text-center text-xs font-sans text-muted-foreground">Updating list…</p>
+      )}
 
-                {/* Email */}
-                <td className="px-5 py-4">
-                  <p className="text-sm font-sans text-secondary">{c.email}</p>
-                </td>
-
-                {/* Role */}
-                <td className="px-5 py-4">
-                  {c.role === "admin" ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold font-sans border bg-primary/10 text-primary border-primary/20">
-                      <ShieldCheck size={10} />
-                      Admin
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold font-sans border bg-muted text-muted-foreground border-border">
-                      <User size={10} />
-                      Customer
-                    </span>
-                  )}
-                </td>
-
-                {/* Addresses */}
-                <td className="px-5 py-4">
-                  <span className="text-sm font-sans text-secondary">
-                    {c.addresses?.length ?? 0}
-                  </span>
-                </td>
-
-                {/* Joined */}
-                <td className="px-5 py-4">
-                  <p className="text-sm font-sans text-secondary">
-                    {c.createdAt
-                      ? new Date(c.createdAt).toLocaleDateString("en-NG", {
-                          day: "numeric", month: "short", year: "numeric",
-                        })
-                      : "—"}
-                  </p>
-                </td>
-
-                {/* Actions */}
-                <td className="px-5 py-4">
-                  <div className="flex items-center justify-end gap-2">
-                    <button
-                      onClick={() => setViewCustomer(c)}
-                      className="w-8 h-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-secondary hover:bg-muted transition-colors"
-                      title="View"
-                    >
-                      <Eye size={14} />
-                    </button>
-                    <button
-                      onClick={() => setDeleteTarget(c)}
-                      className="w-8 h-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                      title="Delete"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between px-5 py-4 border-t border-border">
-            <p className="text-xs text-muted-foreground font-sans">
-              Page {page} of {totalPages}
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="w-8 h-8 flex items-center justify-center rounded-md border border-border text-secondary hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronLeft size={15} />
-              </button>
-              <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-                className="w-8 h-8 flex items-center justify-center rounded-md border border-border text-secondary hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronRight size={15} />
-              </button>
-            </div>
+      {/* Mobile cards */}
+      <div className="space-y-3 md:hidden">
+        {isLoading && (
+          <div className="flex justify-center py-16">
+            <Loader2 size={28} className="animate-spin text-primary" />
           </div>
+        )}
+        {isError && (
+          <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-8 text-center">
+            <p className="text-sm font-sans text-destructive">{errorMessage}</p>
+            <p className="mt-2 text-xs font-sans text-muted-foreground">
+              Endpoint: GET /api/users/admin/all
+            </p>
+          </div>
+        )}
+        {!isLoading && !isError && customers.length === 0 && (
+          <div className="rounded-xl border border-border bg-white py-16 text-center">
+            <Users size={32} className="mx-auto mb-3 text-muted-foreground/30" />
+            <p className="text-sm font-sans text-muted-foreground">
+              {hasFilters ? "No customers match your filters." : "No customers found."}
+            </p>
+          </div>
+        )}
+        {!isLoading &&
+          !isError &&
+          customers.map((c) => (
+            <CustomerCard
+              key={c._id}
+              customer={c}
+              onView={() => setViewCustomer(c)}
+              onDelete={() => setDeleteTarget(c)}
+            />
+          ))}
+        {!isLoading && !isError && totalPages > 1 && (
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            total={filteredTotal}
+            filtered={hasFilters}
+            onPrev={() => setPage((p) => Math.max(1, p - 1))}
+            onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+          />
         )}
       </div>
 
-      {/* View / Edit drawer */}
+      {/* Desktop table */}
+      <div className="hidden overflow-hidden rounded-xl border border-border bg-white shadow-card md:block">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px]">
+            <thead>
+              <tr className="border-b border-border bg-muted/40">
+                <th className="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-widest text-muted-foreground lg:px-5">
+                  Customer
+                </th>
+                <th className="hidden px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-widest text-muted-foreground lg:table-cell lg:px-5">
+                  Email
+                </th>
+                <th className="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-widest text-muted-foreground lg:px-5">
+                  Role
+                </th>
+                <th className="hidden px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-widest text-muted-foreground sm:table-cell lg:px-5">
+                  Addresses
+                </th>
+                <th className="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-widest text-muted-foreground lg:px-5">
+                  Joined
+                </th>
+                <th className="px-4 py-3.5 text-right text-xs font-semibold uppercase tracking-widest text-muted-foreground lg:px-5">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {isLoading && (
+                <tr>
+                  <td colSpan={6} className="py-20 text-center">
+                    <Loader2 size={28} className="mx-auto animate-spin text-primary" />
+                  </td>
+                </tr>
+              )}
+              {isError && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-16 text-center">
+                    <p className="text-sm font-sans text-destructive">{errorMessage}</p>
+                    <p className="mt-2 text-xs font-sans text-muted-foreground">
+                      GET /api/users/admin/all · admin Bearer token required
+                    </p>
+                  </td>
+                </tr>
+              )}
+              {!isLoading && !isError && customers.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-20 text-center">
+                    <Users size={32} className="mx-auto mb-3 text-muted-foreground/30" />
+                    <p className="text-sm font-sans text-muted-foreground">
+                      {hasFilters ? "No customers match your filters." : "No customers found."}
+                    </p>
+                  </td>
+                </tr>
+              )}
+              {customers.map((c) => (
+                <tr
+                  key={c._id}
+                  className="border-b border-border transition-colors last:border-0 hover:bg-muted/20"
+                >
+                  <td className="px-4 py-4 lg:px-5">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Avatar name={c.name} />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold font-sans text-secondary">{c.name}</p>
+                        <p className="truncate text-xs font-sans text-muted-foreground lg:hidden">{c.email}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="hidden px-4 py-4 lg:table-cell lg:px-5">
+                    <p className="max-w-[14rem] truncate text-sm font-sans text-secondary xl:max-w-xs">
+                      {c.email}
+                    </p>
+                  </td>
+                  <td className="px-4 py-4 lg:px-5">
+                    <RoleBadge role={c.role} />
+                  </td>
+                  <td className="hidden px-4 py-4 sm:table-cell lg:px-5">
+                    <span className="text-sm font-sans text-secondary">{c.addresses?.length ?? 0}</span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-4 text-sm font-sans text-secondary lg:px-5">
+                    {formatDate(c.createdAt)}
+                  </td>
+                  <td className="px-4 py-4 lg:px-5">
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setViewCustomer(c)}
+                        className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-secondary"
+                        title="View"
+                        aria-label={`View ${c.name}`}
+                      >
+                        <Eye size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(c)}
+                        className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                        title="Delete"
+                        aria-label={`Delete ${c.name}`}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <PaginationBar
+          page={page}
+          totalPages={totalPages}
+          total={filteredTotal}
+          filtered={hasFilters}
+          onPrev={() => setPage((p) => Math.max(1, p - 1))}
+          onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+        />
+      </div>
+
       <CustomerViewDrawer
         customer={viewCustomer}
         onClose={() => setViewCustomer(null)}
@@ -253,37 +464,46 @@ export default function AdminCustomersPage() {
         }}
       />
 
-      {/* Delete confirmation */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
-          <div className="relative z-10 bg-white rounded-xl shadow-luxury p-6 w-full max-w-sm mx-4">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+        <div
+          className="fixed inset-0 z-[60] flex items-end justify-center p-4 sm:items-center sm:p-6"
+          role="dialog"
+          aria-modal="true"
+        >
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/30 backdrop-blur-sm"
+            onClick={() => setDeleteTarget(null)}
+            aria-label="Close dialog"
+          />
+          <div className="relative z-10 w-full max-w-sm rounded-xl bg-white p-5 shadow-luxury sm:p-6">
+            <div className="mb-4 flex items-start gap-3">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-50">
                 <AlertTriangle size={18} className="text-destructive" />
               </div>
-              <div>
-                <h3 className="font-heading text-base font-bold text-secondary">Delete Customer</h3>
-                <p className="text-xs text-muted-foreground font-sans">This action cannot be undone.</p>
+              <div className="min-w-0">
+                <h3 className="font-heading text-base font-bold text-secondary">Delete customer</h3>
+                <p className="text-xs font-sans text-muted-foreground">This action cannot be undone.</p>
               </div>
             </div>
-            <p className="text-sm font-sans text-secondary mb-6">
-              Delete{" "}
-              <span className="font-semibold">{deleteTarget.name}</span>'s account permanently?
+            <p className="mb-6 text-sm font-sans text-secondary">
+              Delete <span className="font-semibold">{deleteTarget.name}</span>&apos;s account permanently?
             </p>
-            <div className="flex gap-3">
+            <div className="flex flex-col-reverse gap-3 sm:flex-row">
               <button
+                type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="flex-1 py-2.5 rounded-md border border-border text-sm font-semibold font-sans text-secondary hover:bg-muted transition-colors"
+                className="flex-1 rounded-md border border-border py-2.5 text-sm font-semibold font-sans text-secondary transition-colors hover:bg-muted"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={() => deleteMutation.mutate(deleteTarget._id)}
-                disabled={deleteMutation.status === "pending"}
-                className="flex-1 py-2.5 rounded-md bg-destructive text-white text-sm font-semibold font-sans hover:bg-red-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+                disabled={deleteMutation.isPending}
+                className="flex flex-1 items-center justify-center gap-2 rounded-md bg-destructive py-2.5 text-sm font-semibold font-sans text-white transition-colors hover:bg-red-700 disabled:opacity-60"
               >
-                {deleteMutation.status === "pending" && <Loader2 size={13} className="animate-spin" />}
+                {deleteMutation.isPending && <Loader2 size={13} className="animate-spin" />}
                 Delete
               </button>
             </div>

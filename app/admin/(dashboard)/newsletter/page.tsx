@@ -1,9 +1,18 @@
 "use client";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  Search, Trash2, Download, ChevronLeft, ChevronRight,
-  Loader2, AlertTriangle, Mail, CheckCircle, XCircle,
+  Search,
+  Trash2,
+  Download,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  AlertTriangle,
+  Mail,
+  CheckCircle,
+  XCircle,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import {
@@ -13,19 +22,111 @@ import {
   type Subscriber,
 } from "../../../../lib/api/newsletter";
 
-const LIMIT = 20;
+const LIMIT = 10;
 
 function StatusBadge({ status }: { status: Subscriber["status"] }) {
   return status === "active" ? (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold font-sans border bg-green-50 text-green-700 border-green-200">
-      <CheckCircle size={10} />
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-2.5 py-1 text-[11px] font-semibold font-sans text-green-700">
+      <CheckCircle size={10} className="flex-shrink-0" />
       Active
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold font-sans border bg-muted text-muted-foreground border-border">
-      <XCircle size={10} />
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-1 text-[11px] font-semibold font-sans text-muted-foreground">
+      <XCircle size={10} className="flex-shrink-0" />
       Unsubscribed
     </span>
+  );
+}
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function SubscriberCard({
+  subscriber,
+  onDelete,
+}: {
+  subscriber: Subscriber;
+  onDelete: () => void;
+}) {
+  return (
+    <article className="rounded-xl border border-border bg-white p-4 shadow-card">
+      <div className="flex items-start gap-3">
+        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+          <Mail size={14} className="text-primary" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="break-all text-sm font-sans font-medium text-secondary">{subscriber.email}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <StatusBadge status={subscriber.status} />
+            <span className="text-[11px] font-sans capitalize text-muted-foreground">{subscriber.source}</span>
+          </div>
+          <p className="mt-1.5 text-xs font-sans text-muted-foreground">Joined {formatDate(subscriber.createdAt)}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onDelete}
+          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+          title="Remove subscriber"
+          aria-label={`Remove ${subscriber.email}`}
+        >
+          <Trash2 size={16} />
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function PaginationBar({
+  page,
+  totalPages,
+  total,
+  filtered,
+  onPrev,
+  onNext,
+}: {
+  page: number;
+  totalPages: number;
+  total: number;
+  filtered: boolean;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  if (totalPages <= 1) return null;
+  return (
+    <div className="flex flex-col gap-3 border-t border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <p className="text-center text-xs font-sans text-muted-foreground sm:text-left">
+        Page {page} of {totalPages}
+        {filtered ? ` · ${total} matching` : ` · ${total} on this page`}
+      </p>
+      <div className="flex items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={onPrev}
+          disabled={page === 1}
+          className="flex h-9 min-w-[2.25rem] items-center justify-center rounded-md border border-border text-secondary transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+          aria-label="Previous page"
+        >
+          <ChevronLeft size={16} />
+        </button>
+        <span className="min-w-[4rem] text-center text-xs font-sans font-medium text-secondary">
+          {page} / {totalPages}
+        </span>
+        <button
+          type="button"
+          onClick={onNext}
+          disabled={page === totalPages}
+          className="flex h-9 min-w-[2.25rem] items-center justify-center rounded-md border border-border text-secondary transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+          aria-label="Next page"
+        >
+          <ChevronRight size={16} />
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -36,8 +137,9 @@ export default function AdminNewsletterPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Subscriber | null>(null);
+  const [exporting, setExporting] = useState(false);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, isFetching } = useQuery({
     queryKey: ["admin-newsletter", page, search, statusFilter],
     queryFn: () =>
       fetchSubscribers({
@@ -63,15 +165,25 @@ export default function AdminNewsletterPage() {
 
   const subscribers = data?.subscribers ?? [];
   const totalPages = data?.totalPages ?? 1;
-  const total = data?.total ?? 0;
+  const filteredTotal = data?.total ?? 0;
+  const stats = data?.stats ?? { active: 0, unsubscribed: 0, total: 0 };
+  const hasFilters = Boolean(search || statusFilter);
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
-    setSearch(searchInput);
+    setSearch(searchInput.trim());
+    setPage(1);
+  }
+
+  function clearFilters() {
+    setSearch("");
+    setSearchInput("");
+    setStatusFilter("");
     setPage(1);
   }
 
   async function handleExport() {
+    setExporting(true);
     try {
       const blob = await downloadNewsletterExport();
       const url = URL.createObjectURL(blob);
@@ -80,219 +192,295 @@ export default function AdminNewsletterPage() {
       a.download = "semilia-subscribers.csv";
       a.click();
       URL.revokeObjectURL(url);
+      toast.success("Export downloaded");
     } catch {
       toast.error("Export failed");
+    } finally {
+      setExporting(false);
     }
   }
 
+  const statCards = [
+    { label: "Total subscribers", value: stats.total, icon: Mail, color: "text-secondary" },
+    { label: "Active", value: stats.active, icon: CheckCircle, color: "text-green-600" },
+    { label: "Unsubscribed", value: stats.unsubscribed, icon: XCircle, color: "text-muted-foreground" },
+  ];
+
   return (
-    <div className="p-8">
+    <div className="w-full min-w-0 space-y-6 sm:space-y-8">
       {/* Header */}
-      <div className="flex items-start justify-between mb-8">
-        <div>
-          <h1 className="font-heading text-3xl font-bold text-secondary">Newsletter</h1>
-          <p className="text-sm text-muted-foreground font-sans mt-0.5">
-            {total} subscriber{total !== 1 ? "s" : ""} total
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-heading text-2xl font-bold text-secondary sm:text-3xl">Newsletter</h1>
+          <p className="mt-0.5 text-sm font-sans text-muted-foreground">
+            {hasFilters
+              ? `${filteredTotal} match${filteredTotal !== 1 ? "es" : ""} your filters`
+              : `${stats.total} subscriber${stats.total !== 1 ? "s" : ""} total`}
           </p>
         </div>
         <button
+          type="button"
           onClick={handleExport}
-          className="flex items-center gap-2 px-4 py-2.5 bg-secondary text-white text-[11px] font-sans font-bold uppercase tracking-widest hover:bg-secondary/90 transition-colors rounded-md"
+          disabled={exporting}
+          className="flex w-full items-center justify-center gap-2 rounded-md bg-secondary px-4 py-2.5 text-[11px] font-sans font-bold uppercase tracking-widest text-white transition-colors hover:bg-secondary/90 disabled:opacity-60 sm:w-auto"
         >
-          <Download size={14} />
+          {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
           Export CSV
         </button>
       </div>
 
-      {/* Stats strip */}
-      <div className="grid grid-cols-3 gap-4 mb-8">
-        {[
-          { label: "Total Subscribers", value: total, icon: Mail, color: "text-secondary" },
-          { label: "Active", value: data ? subscribers.filter(s => s.status === "active").length : "—", icon: CheckCircle, color: "text-green-600" },
-          { label: "Unsubscribed", value: data ? subscribers.filter(s => s.status === "unsubscribed").length : "—", icon: XCircle, color: "text-muted-foreground" },
-        ].map(({ label, value, icon: Icon, color }) => (
-          <div key={label} className="bg-white rounded-xl border border-border shadow-card px-5 py-4 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-md bg-muted flex items-center justify-center flex-shrink-0">
+      {/* Stats */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        {statCards.map(({ label, value, icon: Icon, color }) => (
+          <div
+            key={label}
+            className="flex items-center gap-4 rounded-xl border border-border bg-white px-4 py-4 shadow-card sm:px-5"
+          >
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-muted">
               <Icon size={18} className={color} />
             </div>
-            <div>
-              <p className="text-xs font-sans text-muted-foreground uppercase tracking-widest mb-0.5">{label}</p>
-              <p className="font-heading text-2xl font-bold text-secondary">{value}</p>
+            <div className="min-w-0">
+              <p className="mb-0.5 text-[10px] font-sans uppercase tracking-widest text-muted-foreground sm:text-xs">
+                {label}
+              </p>
+              <p className="font-heading text-xl font-bold text-secondary sm:text-2xl">
+                {isLoading ? "—" : value.toLocaleString()}
+              </p>
             </div>
           </div>
         ))}
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-4 mb-6">
-        <form onSubmit={handleSearch} className="relative flex-1 max-w-xs">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-stretch">
+        <form onSubmit={handleSearch} className="relative w-full sm:max-w-md sm:flex-1">
+          <Search
+            size={14}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
           <input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search email..."
-            className="w-full h-9 pl-9 pr-4 rounded-md bg-white border border-border text-sm font-sans text-secondary placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition"
+            placeholder="Search by email..."
+            className="h-10 w-full rounded-md border border-border bg-white pl-9 pr-4 text-sm font-sans text-secondary placeholder:text-muted-foreground transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+            aria-label="Search subscribers by email"
           />
         </form>
 
         <select
           value={statusFilter}
-          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-          className="h-9 px-3 rounded-md bg-white border border-border text-sm font-sans text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition"
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
+          className="h-10 w-full rounded-md border border-border bg-white px-3 text-sm font-sans text-secondary transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40 sm:w-auto sm:min-w-[10rem]"
+          aria-label="Filter by status"
         >
-          <option value="">All Statuses</option>
+          <option value="">All statuses</option>
           <option value="active">Active</option>
           <option value="unsubscribed">Unsubscribed</option>
         </select>
 
-        {(search || statusFilter) && (
+        {hasFilters && (
           <button
-            onClick={() => { setSearch(""); setSearchInput(""); setStatusFilter(""); setPage(1); }}
-            className="text-xs text-muted-foreground hover:text-secondary underline font-sans transition-colors"
+            type="button"
+            onClick={clearFilters}
+            className="h-10 text-sm font-sans text-muted-foreground underline transition-colors hover:text-secondary sm:self-center"
           >
             Clear filters
           </button>
         )}
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-xl border border-border shadow-card overflow-hidden">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-border bg-muted/40">
-              <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Email</th>
-              <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Status</th>
-              <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Source</th>
-              <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Subscribed</th>
-              <th className="text-right px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-widest">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading && (
-              <tr>
-                <td colSpan={5} className="py-20 text-center">
-                  <Loader2 size={28} className="animate-spin text-primary mx-auto" />
-                </td>
-              </tr>
-            )}
-            {isError && (
-              <tr>
-                <td colSpan={5} className="py-16 text-center">
-                  <p className="text-sm text-muted-foreground font-sans">Failed to load subscribers.</p>
-                </td>
-              </tr>
-            )}
-            {!isLoading && !isError && subscribers.length === 0 && (
-              <tr>
-                <td colSpan={5} className="py-20 text-center">
-                  <Mail size={32} className="text-muted-foreground/30 mx-auto mb-3" />
-                  <p className="text-sm text-muted-foreground font-sans">No subscribers yet.</p>
-                </td>
-              </tr>
-            )}
-            {subscribers.map((s) => (
-              <tr
-                key={s._id}
-                className="border-b border-border last:border-0 hover:bg-muted/20 transition-colors"
-              >
-                <td className="px-5 py-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <Mail size={12} className="text-primary" />
-                    </div>
-                    <p className="text-sm font-sans text-secondary">{s.email}</p>
-                  </div>
-                </td>
-                <td className="px-5 py-4">
-                  <StatusBadge status={s.status} />
-                </td>
-                <td className="px-5 py-4">
-                  <span className="text-xs font-sans text-muted-foreground capitalize">{s.source}</span>
-                </td>
-                <td className="px-5 py-4">
-                  <p className="text-sm font-sans text-secondary">
-                    {new Date(s.createdAt).toLocaleDateString("en-NG", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </p>
-                </td>
-                <td className="px-5 py-4">
-                  <div className="flex items-center justify-end">
-                    <button
-                      onClick={() => setDeleteTarget(s)}
-                      className="w-8 h-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                      title="Remove subscriber"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {/* Loading overlay hint */}
+      {isFetching && !isLoading && (
+        <p className="text-center text-xs font-sans text-muted-foreground">Updating list…</p>
+      )}
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between px-5 py-4 border-t border-border">
-            <p className="text-xs text-muted-foreground font-sans">
-              Page {page} of {totalPages} · {total} subscribers
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="w-8 h-8 flex items-center justify-center rounded-md border border-border text-secondary hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronLeft size={15} />
-              </button>
-              <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-                className="w-8 h-8 flex items-center justify-center rounded-md border border-border text-secondary hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronRight size={15} />
-              </button>
-            </div>
+      {/* Mobile: cards */}
+      <div className="space-y-3 md:hidden">
+        {isLoading && (
+          <div className="flex justify-center py-16">
+            <Loader2 size={28} className="animate-spin text-primary" />
           </div>
+        )}
+        {isError && (
+          <div className="rounded-xl border border-border bg-white py-12 text-center">
+            <p className="text-sm font-sans text-muted-foreground">Failed to load subscribers.</p>
+          </div>
+        )}
+        {!isLoading && !isError && subscribers.length === 0 && (
+          <div className="rounded-xl border border-border bg-white py-16 text-center">
+            <Mail size={32} className="mx-auto mb-3 text-muted-foreground/30" />
+            <p className="text-sm font-sans text-muted-foreground">
+              {hasFilters ? "No subscribers match your filters." : "No subscribers yet."}
+            </p>
+          </div>
+        )}
+        {!isLoading &&
+          !isError &&
+          subscribers.map((s) => (
+            <SubscriberCard key={s._id} subscriber={s} onDelete={() => setDeleteTarget(s)} />
+          ))}
+        {!isLoading && !isError && totalPages > 1 && (
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            total={filteredTotal}
+            filtered={hasFilters}
+            onPrev={() => setPage((p) => Math.max(1, p - 1))}
+            onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+          />
         )}
       </div>
 
-      {/* Delete confirmation modal */}
+      {/* Desktop / tablet: table */}
+      <div className="hidden overflow-hidden rounded-xl border border-border bg-white shadow-card md:block">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px]">
+            <thead>
+              <tr className="border-b border-border bg-muted/40">
+                <th className="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-widest text-muted-foreground lg:px-5">
+                  Email
+                </th>
+                <th className="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-widest text-muted-foreground lg:px-5">
+                  Status
+                </th>
+                <th className="hidden px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-widest text-muted-foreground lg:table-cell lg:px-5">
+                  Source
+                </th>
+                <th className="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-widest text-muted-foreground lg:px-5">
+                  Subscribed
+                </th>
+                <th className="px-4 py-3.5 text-right text-xs font-semibold uppercase tracking-widest text-muted-foreground lg:px-5">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {isLoading && (
+                <tr>
+                  <td colSpan={5} className="py-20 text-center">
+                    <Loader2 size={28} className="mx-auto animate-spin text-primary" />
+                  </td>
+                </tr>
+              )}
+              {isError && (
+                <tr>
+                  <td colSpan={5} className="py-16 text-center">
+                    <p className="text-sm font-sans text-muted-foreground">Failed to load subscribers.</p>
+                  </td>
+                </tr>
+              )}
+              {!isLoading && !isError && subscribers.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="py-20 text-center">
+                    <Mail size={32} className="mx-auto mb-3 text-muted-foreground/30" />
+                    <p className="text-sm font-sans text-muted-foreground">
+                      {hasFilters ? "No subscribers match your filters." : "No subscribers yet."}
+                    </p>
+                  </td>
+                </tr>
+              )}
+              {subscribers.map((s) => (
+                <tr
+                  key={s._id}
+                  className="border-b border-border transition-colors last:border-0 hover:bg-muted/20"
+                >
+                  <td className="px-4 py-4 lg:px-5">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+                        <Mail size={12} className="text-primary" />
+                      </div>
+                      <p className="max-w-[12rem] truncate text-sm font-sans text-secondary xl:max-w-xs">
+                        {s.email}
+                      </p>
+                    </div>
+                  </td>
+                  <td className="px-4 py-4 lg:px-5">
+                    <StatusBadge status={s.status} />
+                  </td>
+                  <td className="hidden px-4 py-4 lg:table-cell lg:px-5">
+                    <span className="text-xs font-sans capitalize text-muted-foreground">{s.source}</span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-4 text-sm font-sans text-secondary lg:px-5">
+                    {formatDate(s.createdAt)}
+                  </td>
+                  <td className="px-4 py-4 lg:px-5">
+                    <div className="flex items-center justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(s)}
+                        className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                        title="Remove subscriber"
+                        aria-label={`Remove ${s.email}`}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <PaginationBar
+          page={page}
+          totalPages={totalPages}
+          total={filteredTotal}
+          filtered={hasFilters}
+          onPrev={() => setPage((p) => Math.max(1, p - 1))}
+          onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+        />
+      </div>
+
+      {/* Delete modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div
+        <div
+          className="fixed inset-0 z-[60] flex items-end justify-center p-4 sm:items-center sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-subscriber-title"
+        >
+          <button
+            type="button"
             className="absolute inset-0 bg-black/30 backdrop-blur-sm"
             onClick={() => setDeleteTarget(null)}
+            aria-label="Close dialog"
           />
-          <div className="relative z-10 bg-white rounded-xl shadow-luxury p-6 w-full max-w-sm mx-4">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+          <div className="relative z-10 w-full max-w-sm rounded-xl bg-white p-5 shadow-luxury sm:p-6">
+            <div className="mb-4 flex items-start gap-3">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-50">
                 <AlertTriangle size={18} className="text-destructive" />
               </div>
-              <div>
-                <h3 className="font-heading text-base font-bold text-secondary">Remove Subscriber</h3>
-                <p className="text-xs text-muted-foreground font-sans">This will permanently delete them from the list.</p>
+              <div className="min-w-0">
+                <h3 id="delete-subscriber-title" className="font-heading text-base font-bold text-secondary">
+                  Remove subscriber
+                </h3>
+                <p className="text-xs font-sans text-muted-foreground">
+                  This permanently deletes them from your list.
+                </p>
               </div>
             </div>
-            <p className="text-sm font-sans text-secondary mb-6">
-              Remove <span className="font-semibold">{deleteTarget.email}</span> from your newsletter list?
+            <p className="mb-6 break-all text-sm font-sans text-secondary">
+              Remove <span className="font-semibold">{deleteTarget.email}</span>?
             </p>
-            <div className="flex gap-3">
+            <div className="flex flex-col-reverse gap-3 sm:flex-row">
               <button
+                type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="flex-1 py-2.5 rounded-md border border-border text-sm font-semibold font-sans text-secondary hover:bg-muted transition-colors"
+                className="flex-1 rounded-md border border-border py-2.5 text-sm font-semibold font-sans text-secondary transition-colors hover:bg-muted"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={() => deleteMutation.mutate(deleteTarget._id)}
-                disabled={deleteMutation.status === "pending"}
-                className="flex-1 py-2.5 rounded-md bg-destructive text-white text-sm font-semibold font-sans hover:bg-red-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+                disabled={deleteMutation.isPending}
+                className="flex flex-1 items-center justify-center gap-2 rounded-md bg-destructive py-2.5 text-sm font-semibold font-sans text-white transition-colors hover:bg-red-700 disabled:opacity-60"
               >
-                {deleteMutation.status === "pending" && <Loader2 size={13} className="animate-spin" />}
+                {deleteMutation.isPending && <Loader2 size={13} className="animate-spin" />}
                 Remove
               </button>
             </div>

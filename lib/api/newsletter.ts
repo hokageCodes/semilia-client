@@ -15,12 +15,19 @@ export interface Subscriber {
   createdAt: string;
 }
 
+export interface NewsletterStats {
+  active: number;
+  unsubscribed: number;
+  total: number;
+}
+
 export interface SubscriberListResponse {
   subscribers: Subscriber[];
   page: number;
   limit: number;
   total: number;
   totalPages: number;
+  stats?: NewsletterStats;
 }
 
 export async function subscribeNewsletter(email: string): Promise<{ message: string; status: string }> {
@@ -48,12 +55,13 @@ export async function fetchSubscribers(params?: {
   const res = await axios.get(BASE, {
     params,
     headers: adminHeaders(),
+    withCredentials: true,
   });
   return res.data;
 }
 
 export async function deleteSubscriber(id: string): Promise<void> {
-  await axios.delete(`${BASE}/${id}`, { headers: adminHeaders() });
+  await axios.delete(`${BASE}/${id}`, { headers: adminHeaders(), withCredentials: true });
 }
 
 /** CSV download using cookie / dev Bearer — never puts JWT in query string. */
@@ -61,6 +69,7 @@ export async function downloadNewsletterExport(): Promise<Blob> {
   const res = await axios.get(`${BASE}/export`, {
     responseType: "blob",
     headers: adminHeaders(),
+    withCredentials: true,
   });
   return res.data;
 }
