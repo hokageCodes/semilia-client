@@ -58,8 +58,17 @@ export async function deleteEntry(id: string): Promise<void> {
 export async function uploadLogbookImage(file: File): Promise<{ url: string; public_id: string }> {
   const formData = new FormData();
   formData.append("image", file);
-  const res = await axios.post(`${BASE}/upload-image`, formData, {
-    headers: authHeaders(),
-  });
-  return res.data;
+  try {
+    const res = await axios.post(`${BASE}/upload-image`, formData, {
+      headers: authHeaders(),
+      withCredentials: true,
+    });
+    return res.data;
+  } catch (err: unknown) {
+    const msg =
+      err && typeof err === "object" && "response" in err
+        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+        : undefined;
+    throw new Error(msg || "Image upload failed");
+  }
 }

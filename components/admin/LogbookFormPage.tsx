@@ -51,8 +51,8 @@ export default function LogbookFormPage({ entry }: { entry?: LogbookEntry }) {
     try {
       const img = await uploadLogbookImage(file);
       set("image", img.url);
-    } catch {
-      toast.error("Image upload failed");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Image upload failed");
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";

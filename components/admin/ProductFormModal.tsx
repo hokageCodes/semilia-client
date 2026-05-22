@@ -112,8 +112,8 @@ export default function ProductFormModal({ open, onClose, product }: Props) {
       }
       set("images", [...(form.images ?? []), ...uploaded]);
       toast.success(`${uploaded.length} image(s) uploaded`);
-    } catch {
-      toast.error("Image upload failed");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Image upload failed");
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";

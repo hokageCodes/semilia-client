@@ -71,8 +71,8 @@ export default function CollectionFormPage({ collection }: Props) {
     try {
       const img = await uploadProductImage(file);
       set("bannerImage", img.url);
-    } catch {
-      toast.error("Image upload failed");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Image upload failed");
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
